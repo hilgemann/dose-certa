@@ -4,7 +4,7 @@ export function buscarProdutores(produtores, termo) {
   return produtores.filter((p) => normalizar(p.nome).includes(procurado));
 }
 
-function normalizar(texto) {
+export function normalizar(texto) {
   // NFD separa a letra do acento; \p{M} remove os acentos separados.
   return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }

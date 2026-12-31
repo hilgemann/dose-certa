@@ -1,7 +1,7 @@
 // Regras de estoque (PROJETO.md, seção 5). Funções puras: recebem dados,
 // devolvem dados novos e nunca alteram o que receberam.
 
-const CANECOES_POR_BOTIJAO = 6;
+export const CANECOES_POR_BOTIJAO = 6;
 
 /** Erro de regra de negócio. A mensagem pode ser mostrada ao usuário. */
 export class ErroEstoque extends Error {

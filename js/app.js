@@ -4,10 +4,20 @@ import { abrirBanco } from './db/banco.js';
 import { semear } from './db/seed.js';
 import { telaBuscarProdutor } from './screens/buscar-produtor.js';
 import { telaFichaProdutor } from './screens/ficha-produtor.js';
+import { telaLancarUso } from './screens/lancar-uso.js';
+import { telaLancarEntrada } from './screens/lancar-entrada.js';
+import { telaCadastrarBotijao } from './screens/cadastrar-botijao.js';
+import { telaMapaBotijoes } from './screens/mapa-botijoes.js';
 import { criar } from './screens/elementos.js';
 
 const ROTAS = [
   [/^#\/produtor\/(\d+)$/, (db, id) => telaFichaProdutor(db, Number(id))],
+  [/^#\/produtor\/(\d+)\/uso$/, (db, id) => telaLancarUso(db, Number(id))],
+  [/^#\/produtor\/(\d+)\/entrada$/, (db, id) => telaLancarEntrada(db, Number(id))],
+  [/^#\/entrada$/, (db) => telaLancarEntrada(db)],
+  [/^#\/mapa$/, (db) => telaMapaBotijoes(db)],
+  [/^#\/mapa\/(\d+)$/, (db, id) => telaMapaBotijoes(db, Number(id))],
+  [/^#\/botijao\/novo$/, (db) => telaCadastrarBotijao(db)],
   [/^/, (db) => telaBuscarProdutor(db)], // qualquer outra: tela inicial
 ];
 
@@ -26,7 +36,16 @@ async function mostrarTela(db) {
   // Se o usuário já foi para outra tela enquanto esta carregava, descarta esta.
   if (navegacao !== ultimaNavegacao) return;
   raiz.replaceChildren(...tela);
+  marcarNavegacao();
   scrollTo(0, 0);
+}
+
+function marcarNavegacao() {
+  const [, atual = ''] = location.hash.split('/');
+  for (const link of document.querySelectorAll('.navegacao a')) {
+    const [, destino] = link.hash.split('/');
+    link.ariaCurrent = destino === atual ? 'page' : null;
+  }
 }
 
 function telaDeErro(erro) {

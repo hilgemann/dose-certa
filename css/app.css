@@ -35,7 +35,7 @@ body {
   padding:
     env(safe-area-inset-top)
     calc(var(--margem) + env(safe-area-inset-right))
-    calc(var(--margem) + env(safe-area-inset-bottom))
+    calc(var(--margem) + 72px + env(safe-area-inset-bottom)) /* 72px: barra fixa */
     calc(var(--margem) + env(safe-area-inset-left));
 }
 
@@ -228,7 +228,8 @@ a.cartao:active {
   margin-top: 24px;
 }
 
-button {
+button,
+.botao {
   min-height: 68px;
   border: 2px solid var(--borda);
   border-radius: 14px;
@@ -239,7 +240,19 @@ button {
   font-weight: 700;
 }
 
-button.principal {
+.botao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button:active,
+.botao:active {
+  background: var(--cartao-tocado);
+}
+
+.principal,
+.principal:active {
   border-color: var(--destaque);
   background: var(--destaque);
   color: #1a1500;
@@ -247,6 +260,310 @@ button.principal {
 
 button:disabled {
   opacity: 0.45;
+}
+
+/* Formulários */
+
+[hidden] {
+  display: none !important;
+}
+
+form,
+.campos {
+  display: grid;
+  gap: 20px;
+}
+
+fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.campo {
+  display: grid;
+  gap: 8px;
+  font-weight: 700;
+}
+
+form input:not([type='radio']),
+form select {
+  width: 100%;
+  min-width: 0;
+  min-height: 60px;
+  padding: 0 14px;
+  border: 2px solid var(--borda);
+  border-radius: 14px;
+  background: var(--cartao);
+  color: var(--texto);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+form input::placeholder {
+  color: var(--texto-suave);
+  opacity: 1;
+}
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 3px solid var(--borda);
+  border-radius: 14px;
+  background: var(--cartao);
+}
+
+.opcao:has(:checked) {
+  border-color: var(--destaque);
+  background: var(--cartao-tocado);
+}
+
+.opcao:has(:focus-visible) {
+  outline: 3px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.opcao input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--destaque);
+}
+
+.opcao strong {
+  font-size: 24px;
+}
+
+.duas-colunas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.grade-canecoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.grade-canecoes .opcao {
+  justify-content: center;
+  padding: 12px 6px;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.linha-cor {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+form input.stepper-numero:not([type='radio']) {
+  height: 88px;
+  color: var(--destaque);
+  font-size: 56px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.stepper-botoes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.stepper-botoes button {
+  min-height: 76px;
+  font-size: 26px;
+  touch-action: manipulation;
+}
+
+.preview {
+  padding: 14px 16px;
+  border-left: 6px solid var(--destaque);
+  background: var(--cartao);
+  font-size: 20px;
+}
+
+.preview-erro {
+  border-color: #ff6b6b;
+}
+
+.erro {
+  color: #ff9c9c;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.erro:empty {
+  display: none;
+}
+
+/* Barra fixa de navegação */
+
+.navegacao {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border-top: 1px solid var(--borda);
+  background: var(--fundo);
+}
+
+.navegacao a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 68px;
+  color: var(--texto-suave);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.navegacao a[aria-current] {
+  color: var(--destaque);
+  box-shadow: inset 0 3px var(--destaque);
+}
+
+.navegacao svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Mapa dos botijões */
+
+.mapa-seletor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.mapa-seletor a,
+.mapa-cadastrar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 8px 20px;
+  border: 2px solid var(--borda);
+  border-radius: 14px;
+  background: var(--cartao);
+  font-size: 20px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.mapa-seletor a[aria-current] {
+  border-color: var(--destaque);
+  background: var(--destaque);
+  color: #1a1500;
+}
+
+.mapa-grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* A cor do canecão fica só na tampa: os textos ficam sempre em fundo escuro,
+   legíveis com qualquer cor, inclusive amarelo e branco. */
+.mapa-canecao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 4px 12px;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.mapa-canecao[aria-pressed='true'] {
+  outline: 4px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.mapa-canecao .mapa-tampa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% + 8px);
+  height: 60px;
+  margin: 0 -4px 10px;
+  border: 0;
+  border-radius: 0;
+}
+
+.mapa-numero {
+  min-width: 40px;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: var(--fundo);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.mapa-canecao[aria-pressed='true'] .mapa-numero::before {
+  content: '✓ ';
+}
+
+.mapa-canecao strong {
+  font-size: clamp(26px, 8vw, 32px);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mapa-livre {
+  margin-top: 8px;
+  color: var(--texto-suave);
+}
+
+.mapa-nota {
+  margin: 12px 0;
+  color: var(--texto-suave);
+  font-size: 16px;
+}
+
+.mapa-titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mapa-espaco {
+  margin-top: 12px;
+}
+
+.mapa-cadastrar {
+  min-height: 68px;
+  margin-top: 24px;
 }
 
 /* Cores dos canecões físicos. Cor sem regra aqui aparece em cinza. */

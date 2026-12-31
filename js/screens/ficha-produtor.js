@@ -18,10 +18,11 @@ export async function telaFichaProdutor(db, produtorId) {
     ficha.touros.length > 0
       ? criar('ul', { className: 'lista' }, ...ficha.touros.map(cartaoDoTouro))
       : criar('p', { className: 'aviso' }, 'Nenhum touro cadastrado.'),
-    // As telas de lançamento são da próxima sessão (PROJETO.md, seção 12).
     criar('div', { className: 'acoes' },
-      criar('button', { type: 'button', className: 'principal', disabled: true }, 'Lançar uso'),
-      criar('button', { type: 'button', disabled: true }, 'Lançar entrada')),
+      ...(ficha.total > 0
+        ? [criar('a', { className: 'botao principal', href: `#/produtor/${ficha.id}/uso` }, 'Lançar uso')]
+        : []),
+      criar('a', { className: 'botao', href: `#/produtor/${ficha.id}/entrada` }, 'Lançar entrada')),
   ];
 }
 
