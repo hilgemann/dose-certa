@@ -2,6 +2,19 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as datas from '../js/core/datas.js';
 
+describe('somarDias', () => {
+  const casos = [
+    ['2026-03-01', -1, '2026-02-28'],
+    ['2026-12-31', 1, '2027-01-01'],
+    ['2028-02-28', 1, '2028-02-29'],
+  ];
+  for (const [data, dias, esperado] of casos) {
+    test(`${data} ${dias > 0 ? '+' : ''}${dias} é ${esperado}`, () => {
+      assert.equal(datas.somarDias(data, dias), esperado);
+    });
+  }
+});
+
 describe('dataLocalIso', () => {
   test('usa zeros à esquerda', () => {
     assert.equal(datas.dataLocalIso(new Date(2026, 2, 5, 12)), '2026-03-05');

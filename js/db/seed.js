@@ -38,6 +38,10 @@ const LANCAMENTOS = [
   [registrarEntrada, { canecao_id: 2, touro_id: 2, quantidade: 25, data: '2026-02-20' }],
 ];
 
+export function emDesenvolvimento() {
+  return HOSTS_DE_DESENVOLVIMENTO.includes(location.hostname);
+}
+
 /** Monta os dados aplicando as regras reais, para saldo e histórico baterem. */
 export function montarSeed() {
   const saldos = new Map();
@@ -72,7 +76,7 @@ export function montarSeed() {
  * @returns true se gravou, false se não mexeu em nada
  */
 export async function semear(db) {
-  if (!HOSTS_DE_DESENVOLVIMENTO.includes(location.hostname)) return false;
+  if (!emDesenvolvimento()) return false;
 
   let gravou = false;
   await emTransacao(db, STORES, 'readwrite', (tx, proteger) => {

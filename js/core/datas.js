@@ -11,3 +11,10 @@ export function ehDataIso(texto) {
   const data = new Date(`${texto}T00:00:00Z`);
   return !Number.isNaN(data.getTime()) && data.toISOString().startsWith(texto);
 }
+
+/** somarDias('2026-03-01', -1) → '2026-02-28' */
+export function somarDias(dataIso, dias) {
+  const data = new Date(`${dataIso}T00:00:00Z`);
+  data.setUTCDate(data.getUTCDate() + dias);
+  return data.toISOString().slice(0, 10);
+}

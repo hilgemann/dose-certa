@@ -1,7 +1,7 @@
 // Inicialização e roteamento entre telas, pelo trecho da URL depois do "#".
 
 import { abrirBanco } from './db/banco.js';
-import { semear } from './db/seed.js';
+import { emDesenvolvimento, semear } from './db/seed.js';
 import { telaBuscarProdutor } from './screens/buscar-produtor.js';
 import { telaFichaProdutor } from './screens/ficha-produtor.js';
 import { telaLancarUso } from './screens/lancar-uso.js';
@@ -9,6 +9,8 @@ import { telaLancarEntrada } from './screens/lancar-entrada.js';
 import { telaCadastrarBotijao } from './screens/cadastrar-botijao.js';
 import { telaMapaBotijoes } from './screens/mapa-botijoes.js';
 import { telaBackup } from './screens/backup.js';
+import { telaHistorico } from './screens/historico.js';
+import { acompanharAtualizacoes, avisarInstalacao } from './screens/avisos.js';
 import { criar } from './screens/elementos.js';
 
 const ROTAS = [
@@ -19,6 +21,7 @@ const ROTAS = [
   [/^#\/mapa$/, (db) => telaMapaBotijoes(db)],
   [/^#\/mapa\/(\d+)$/, (db, id) => telaMapaBotijoes(db, Number(id))],
   [/^#\/botijao\/novo$/, (db) => telaCadastrarBotijao(db)],
+  [/^#\/historico$/, (db) => telaHistorico(db)],
   [/^#\/backup$/, (db) => telaBackup(db)],
   [/^/, (db) => telaBuscarProdutor(db)], // qualquer outra: tela inicial
 ];
@@ -65,4 +68,12 @@ try {
   await mostrarTela(db);
 } catch (erro) {
   raiz.replaceChildren(...telaDeErro(erro));
+}
+
+// Em desenvolvimento o cache do service worker esconderia as mudanças do código.
+if (!emDesenvolvimento()) {
+  avisarInstalacao();
+  acompanharAtualizacoes().catch(console.error);
+  // Pede ao iOS para não apagar os dados por falta de espaço ou de uso.
+  navigator.storage?.persist?.().catch(console.error);
 }
