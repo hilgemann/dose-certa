@@ -29,6 +29,7 @@ Se uma funcionalidade não ajuda a responder isso mais rápido, ou a manter o es
 ### Dentro
 - PWA instalável na tela inicial do iPhone, 100% offline após a primeira visita.
 - As telas da seção 6.
+- Cadastro mínimo dentro do app: produtor e touro novos direto em "Lançar entrada", e uma tela simples para botijões. Sem isso o app instalado abriria vazio e sem como começar.
 - Backup e restauração (seção 7). **É obrigatório, não opcional.**
 - Aviso na tela inicial quando o último backup tiver mais de 7 dias.
 
@@ -128,9 +129,10 @@ Protótipo visual de referência: `prototipo_app_semen.html` (se estiver na past
 2. **Ficha do produtor.** Nome, contato, total. Lista de touros com localização (botijão/canecão) e saldo. Botões "Lançar uso" e "Lançar entrada".
 3. **Lançar uso (saída).** Produtor e touro pré-selecionados. Stepper grande de quantidade. Data (padrão: hoje). Preview do saldo depois do lançamento. Confirmar grava e volta para a ficha.
 4. **Mapa dos botijões.** Seletor de botijão e grade de canecões coloridos com ocupação. Tocar mostra o conteúdo ou o espaço livre estimado.
-5. **Lançar entrada (compra).** Mesma lógica da tela 3, pedindo também em qual canecão guardar.
+5. **Lançar entrada (compra).** Mesma lógica da tela 3, pedindo também em qual canecão guardar. Abre pela ficha (produtor pré-selecionado) ou pela tela inicial. Permite criar produtor e touro novos ali mesmo; o cadastro novo e a entrada são gravados **na mesma transação**.
 6. **Histórico por data** (versão simples). Escolher um dia e ver as saídas: touro, produtor, doses e vacas. Entra depois das telas 1 a 5.
 7. **Backup** (seção 7), acessível por um ícone fixo.
+8. **Cadastrar botijão.** Apelido, litragem, capacidade em doses, tipo e dono. Cria junto os 6 canecões, com a cor de cada um. Acessível pelo mapa.
 
 ### Regras de UX
 - Da busca até ver o saldo do produtor: **no máximo 2 toques.**
@@ -220,6 +222,7 @@ Nenhum código de regra de negócio entra sem teste escrito antes. Em sessão de
 - Entrada cria ou soma a alocação correta.
 - Total do produtor, saldo por touro, espaço livre do canecão.
 - Busca de produtor (acentos e maiúsculas/minúsculas, ex.: "sitio" encontra "Sítio").
+- Validação dos cadastros (campos obrigatórios, nome repetido) e montagem dos 6 canecões de um botijão novo.
 - **Backup:** exportar e importar devolvem exatamente os mesmos dados (ida e volta).
 - Importar arquivo inválido ou de versão desconhecida é rejeitado sem alterar nada.
 - Geração do CSV (separador, aspas, acentos).
@@ -294,7 +297,7 @@ Código e nomes técnicos em português, de forma consistente com o domínio (`p
 ### Ordem sugerida das sessões
 1. Estrutura do projeto, `js/core/` com testes (TDD) e camada de IndexedDB.
 2. Tela 1 (busca) e tela 2 (ficha), com dados de exemplo.
-3. Tela 3 (lançar uso) e tela 5 (lançar entrada).
+3. Tela 3 (lançar uso), tela 5 (lançar entrada, com cadastro de produtor e touro) e tela 8 (cadastrar botijão).
 4. Tela 4 (mapa).
 5. Backup: exportar JSON/CSV, importar, aviso de 7 dias.
 6. Service worker, manifest, ícones, publicação no GitHub Pages e **teste em modo avião no iPhone**.
