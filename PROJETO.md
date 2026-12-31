@@ -30,6 +30,7 @@ Se uma funcionalidade não ajuda a responder isso mais rápido, ou a manter o es
 - PWA instalável na tela inicial do iPhone, 100% offline após a primeira visita.
 - As telas da seção 6.
 - Cadastro mínimo dentro do app: produtor e touro novos direto em "Lançar entrada", e uma tela simples para botijões. Sem isso o app instalado abriria vazio e sem como começar.
+- Correção de erros: corrigir ou apagar lançamentos e editar cadastros (regras 6 e 7 da seção 5).
 - Backup e restauração (seção 7). **É obrigatório, não opcional.**
 - Aviso na tela inicial quando o último backup tiver mais de 7 dias.
 
@@ -118,6 +119,8 @@ Cada item abaixo é um *object store* do IndexedDB. Todos têm `id` numérico au
 3. **Saída maior que o saldo é rejeitada**, com mensagem clara. O saldo nunca fica negativo.
 4. **Total de um produtor** = soma de todas as alocações dos touros dele.
 5. **Espaço livre de um canecão** = (capacidade do botijão ÷ 6) − doses alocadas nele. É uma estimativa, e a tela deve dizer isso.
+6. **Corrigir ou apagar um lançamento** desfaz o efeito antigo no saldo e aplica o novo, na mesma transação do IndexedDB. É recusado se algum saldo ficar negativo. O tipo (entrada ou saída) não muda: nesse caso, apagar e lançar de novo.
+7. **Apagar um cadastro** (produtor, touro ou botijão) só é permitido se não houver nenhum lançamento ligado a ele.
 
 ---
 
@@ -130,9 +133,11 @@ Protótipo visual de referência: `prototipo_app_semen.html` (se estiver na past
 3. **Lançar uso (saída).** Produtor e touro pré-selecionados. Stepper grande de quantidade. Data (padrão: hoje). Preview do saldo depois do lançamento. Confirmar grava e volta para a ficha.
 4. **Mapa dos botijões.** Seletor de botijão e grade de canecões coloridos com ocupação. Tocar mostra o conteúdo ou o espaço livre estimado.
 5. **Lançar entrada (compra).** Mesma lógica da tela 3, pedindo também em qual canecão guardar. Abre pela ficha (produtor pré-selecionado) ou pela tela inicial. Permite criar produtor e touro novos ali mesmo; o cadastro novo e a entrada são gravados **na mesma transação**.
-6. **Histórico por data** (versão simples). Escolher um dia e ver as saídas: touro, produtor, doses e vacas. Entra depois das telas 1 a 5.
+6. **Histórico por data** (versão simples). Escolher um dia e ver os lançamentos (usos e entradas): touro, produtor, doses e vacas. Tocar num lançamento abre a correção (tela 9). Entra depois das telas 1 a 5.
 7. **Backup** (seção 7), acessível por um ícone fixo.
-8. **Cadastrar botijão.** Apelido, litragem, capacidade em doses, tipo e dono. Cria junto os 6 canecões, com a cor de cada um. Acessível pelo mapa.
+8. **Cadastrar botijão.** Apelido, litragem, capacidade em doses, tipo e dono. Cria junto os 6 canecões, com a cor de cada um. Acessível pelo mapa. A mesma tela edita um botijão existente.
+9. **Corrigir lançamento.** Muda touro, canecão, quantidade, data e vacas, ou apaga, com confirmação. Aberta pelo histórico ou pela lista de lançamentos da ficha.
+10. **Editar produtor e touro.** Nome e telefone do produtor, nome do touro, e apagar quando a regra 7 permitir. Aberta pela ficha.
 
 ### Regras de UX
 - Da busca até ver o saldo do produtor: **no máximo 2 toques.**
@@ -222,6 +227,8 @@ Nenhum código de regra de negócio entra sem teste escrito antes. Em sessão de
 - Entrada cria ou soma a alocação correta.
 - Total do produtor, saldo por touro, espaço livre do canecão.
 - Busca de produtor (acentos e maiúsculas/minúsculas, ex.: "sitio" encontra "Sítio").
+- Corrigir e apagar lançamento: saldo e histórico continuam iguais, e saldo negativo é recusado.
+- Editar e apagar cadastros.
 - Validação dos cadastros (campos obrigatórios, nome repetido) e montagem dos 6 canecões de um botijão novo.
 - **Backup:** exportar e importar devolvem exatamente os mesmos dados (ida e volta).
 - Importar arquivo inválido ou de versão desconhecida é rejeitado sem alterar nada.

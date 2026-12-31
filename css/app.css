@@ -615,6 +615,40 @@ button.perigo {
   font-weight: 600;
 }
 
+/* Correção */
+
+.secao {
+  margin-top: 28px;
+}
+
+.area-apagar {
+  margin-top: 40px;
+}
+
+.perigo-discreto {
+  border-color: #ff6b6b;
+  color: #ff9c9c;
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  margin-bottom: 8px;
+  color: var(--destaque);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+summary::after {
+  margin-left: 10px;
+  content: '▾';
+}
+
+details[open] summary::after {
+  content: '▴';
+}
+
 /* Histórico */
 
 .escolher-dia {

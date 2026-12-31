@@ -61,7 +61,7 @@ export async function obter(db, store, id) {
 
 /**
  * Adiciona um cadastro e devolve o id gerado. Alocações e transações não
- * passam por aqui: só `lancar()` as grava, para saldo e histórico não divergirem.
+ * passam por aqui: só `lancar()` e `aplicar()` as gravam, para saldo e histórico não divergirem.
  */
 export async function adicionar(db, store, registro) {
   if (!STORES_DE_CADASTRO.includes(store)) {

@@ -10,6 +10,9 @@ import { telaCadastrarBotijao } from './screens/cadastrar-botijao.js';
 import { telaMapaBotijoes } from './screens/mapa-botijoes.js';
 import { telaBackup } from './screens/backup.js';
 import { telaHistorico } from './screens/historico.js';
+import { telaCorrigirLancamento } from './screens/corrigir-lancamento.js';
+import { telaEditarProdutor } from './screens/editar-produtor.js';
+import { telaEditarTouro } from './screens/editar-touro.js';
 import { acompanharAtualizacoes, avisarInstalacao } from './screens/avisos.js';
 import { criar } from './screens/elementos.js';
 
@@ -21,7 +24,12 @@ const ROTAS = [
   [/^#\/mapa$/, (db) => telaMapaBotijoes(db)],
   [/^#\/mapa\/(\d+)$/, (db, id) => telaMapaBotijoes(db, Number(id))],
   [/^#\/botijao\/novo$/, (db) => telaCadastrarBotijao(db)],
-  [/^#\/historico$/, (db) => telaHistorico(db)],
+  [/^#\/produtor\/(\d+)\/editar$/, (db, id) => telaEditarProdutor(db, Number(id))],
+  [/^#\/touro\/(\d+)\/editar$/, (db, id) => telaEditarTouro(db, Number(id))],
+  [/^#\/botijao\/(\d+)\/editar$/, (db, id) => telaCadastrarBotijao(db, Number(id))],
+  [/^#\/lancamento\/(\d+)$/, (db, id) => telaCorrigirLancamento(db, Number(id))],
+  [/^#\/historico\/?$/, (db) => telaHistorico(db)],
+  [/^#\/historico\/(\d{4}-\d{2}-\d{2})$/, (db, dia) => telaHistorico(db, dia)],
   [/^#\/backup$/, (db) => telaBackup(db)],
   [/^/, (db) => telaBuscarProdutor(db)], // qualquer outra: tela inicial
 ];

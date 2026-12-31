@@ -1,7 +1,7 @@
 // Peças dos formulários: campos, stepper, opções e botão de confirmar.
 
 import { ErroEstoque } from '../core/estoque.js';
-import { criar } from './elementos.js';
+import { criar, marcaDeCor } from './elementos.js';
 
 export function campo(rotulo, controle) {
   return criar('label', { className: 'campo' }, criar('span', {}, rotulo), controle);
@@ -30,10 +30,10 @@ export function lista(opcoes, selecionado) {
 }
 
 /** Número grande, editável, com botões grandes de somar e subtrair. */
-export function stepper(aoMudar) {
+export function stepper(aoMudar, inicial = 1) {
   const numero = entradaDeNumero({
     className: 'stepper-numero',
-    value: '1',
+    value: String(inicial),
     ariaLabel: 'Quantidade de doses',
   });
   numero.addEventListener('input', aoMudar);
@@ -73,6 +73,53 @@ export function escolha(nome, opcoes, selecionado, aoMudar = () => {}) {
       radios.forEach((radio, i) => { radio.checked = opcoes[i].valor === valor; });
     },
   };
+}
+
+/** Todos os canecões, em grade, agrupados por botijão. O valor é o id do canecão. */
+export function escolhaDeCanecao({ botijoes, canecoes }, selecionado, aoMudar) {
+  const ordenados = [...canecoes].sort((a, b) => a.numero - b.numero);
+  const opcoes = escolha(
+    'canecao',
+    ordenados.map((c) => ({ valor: c.id, conteudo: [marcaDeCor(c.cor), String(c.numero)] })),
+    selecionado,
+    aoMudar,
+  );
+  const elementos = botijoes.map((botijao) =>
+    criar('div', {},
+      criar('p', { className: 'contato' }, botijao.apelido),
+      criar('div', { className: 'grade-canecoes' },
+        ...opcoes.rotulos.filter((_, i) => ordenados[i].botijao_id === botijao.id))));
+  return { ...opcoes, elementos };
+}
+
+/** Botão de apagar que pede confirmação no próprio lugar. */
+export function areaDeApagar({ texto, pergunta, aoApagar }) {
+  const area = criar('div', { className: 'acoes area-apagar' });
+  const abrir = criar('button', { type: 'button', className: 'perigo-discreto' }, texto);
+  const aviso = criar('p', { className: 'erro', role: 'alert' });
+  const confirmar = criar('button', { type: 'button', className: 'perigo' }, 'Apagar');
+  const cancelar = criar('button', { type: 'button' }, 'Cancelar');
+
+  abrir.addEventListener('click', () => {
+    aviso.textContent = '';
+    area.replaceChildren(criar('p', { className: 'preview preview-erro' }, pergunta), confirmar, cancelar);
+    area.scrollIntoView({ block: 'nearest' });
+  });
+  cancelar.addEventListener('click', () => area.replaceChildren(abrir, aviso));
+  confirmar.addEventListener('click', async () => {
+    confirmar.disabled = true;
+    try {
+      await aoApagar();
+    } catch (erro) {
+      aviso.textContent = mensagemDeErro(erro);
+      area.replaceChildren(abrir, aviso);
+    } finally {
+      confirmar.disabled = false;
+    }
+  });
+
+  area.append(abrir, aviso);
+  return area;
 }
 
 export function grupo(titulo, ...conteudo) {

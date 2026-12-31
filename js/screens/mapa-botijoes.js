@@ -14,6 +14,9 @@ export async function telaMapaBotijoes(db, botijaoId) {
     criar('header', { className: 'topo ficha-topo' }, criar('h1', {}, 'Mapa dos botijões')),
     ...(botijoes.length > 0 ? [seletorDeBotijao(botijoes, botijao)] : []),
     ...(botijao ? mapaDoBotijao(botijao) : [avisoSemBotijao(botijoes)]),
+    ...(botijao
+      ? [criar('a', { className: 'mapa-cadastrar', href: `#/botijao/${botijao.id}/editar` }, `Editar ${botijao.apelido}`)]
+      : []),
     criar('a', { className: 'mapa-cadastrar', href: '#/botijao/novo' }, 'Cadastrar botijão'),
   ];
 }

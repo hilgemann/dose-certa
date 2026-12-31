@@ -4,9 +4,9 @@ import { dataLocalIso } from '../core/datas.js';
 import { espacoLivreDoCanecao, registrarEntrada } from '../core/estoque.js';
 import { listarTudo, obter } from '../db/banco.js';
 import { lancar } from '../db/lancamentos.js';
-import { contar, criar, marcaDeCor } from './elementos.js';
+import { contar, criar } from './elementos.js';
 import {
-  campo, entradaDeTexto, escolha, formulario, grupo, lista, mensagemDeErro, stepper,
+  campo, entradaDeTexto, escolhaDeCanecao, formulario, grupo, lista, mensagemDeErro, stepper,
 } from './formulario.js';
 
 const NOVO = 'novo';
@@ -46,12 +46,7 @@ export async function telaLancarEntrada(db, produtorId) {
   const nomeDoTouro = entradaDeTexto({ autocapitalize: 'words' });
   const touroNovo = campo('Nome ou código do touro novo', nomeDoTouro);
 
-  const canecao = escolha(
-    'canecao',
-    dados.canecoes.map((c) => ({ valor: c.id, conteudo: [marcaDeCor(c.cor), String(c.numero)] })),
-    undefined,
-    () => atualizar(),
-  );
+  const canecao = escolhaDeCanecao(dados, undefined, () => atualizar());
   const quantidade = stepper(() => atualizar());
   const data = criar('input', { type: 'date', value: dataLocalIso(new Date()) });
   data.addEventListener('input', () => atualizar());
@@ -64,18 +59,7 @@ export async function telaLancarEntrada(db, produtorId) {
     { textoDoBotao: 'Confirmar entrada', aoConfirmar: confirmar },
     grupo('Produtor', produtor, produtorNovo),
     grupo('Touro', areaDoTouro, touroNovo),
-    grupo('Guardar em qual canecão', ...dados.botijoes.map((botijao) =>
-      criar('div', { className: 'botijao-opcoes' },
-        criar('p', { className: 'contato' }, botijao.apelido),
-        criar('div', { className: 'grade-canecoes' },
-          ...dados.canecoes
-            .map((c, i) => ({ c, rotulo: canecao.rotulos[i] }))
-            .filter(({ c }) => c.botijao_id === botijao.id)
-            .sort((a, b) => a.c.numero - b.c.numero)
-            .map(({ c, rotulo }) => {
-              rotulo.ariaLabel = `${botijao.apelido}, canecão ${c.numero}, ${c.cor}`;
-              return rotulo;
-            }))))),
+    grupo('Guardar em qual canecão', ...canecao.elementos),
     grupo('Doses compradas', quantidade.elemento),
     preview,
     campo('Data', data),

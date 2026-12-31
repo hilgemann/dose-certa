@@ -16,15 +16,25 @@ const dados = {
   ],
 };
 
-describe('listarSaidasDoDia', () => {
-  test('traz só as saídas do dia, com touro, produtor, doses e vacas', () => {
-    assert.deepEqual(historico.listarSaidasDoDia('2026-02-03', dados), [
-      { id: 2, touro: 'Touro A', produtor: 'Sítio Um', quantidade: 8, vacas: 7 },
-      { id: 4, touro: 'Touro B', produtor: 'Fazenda Dois', quantidade: 5, vacas: undefined },
+describe('listarLancamentosDoDia', () => {
+  test('traz usos e entradas do dia, com touro e produtor', () => {
+    assert.deepEqual(historico.listarLancamentosDoDia('2026-02-03', dados), [
+      { ...dados.transacoes[0], touro: 'Touro A', produtor: 'Sítio Um' },
+      { ...dados.transacoes[1], touro: 'Touro A', produtor: 'Sítio Um' },
+      { ...dados.transacoes[3], touro: 'Touro B', produtor: 'Fazenda Dois' },
     ]);
   });
 
-  test('dia sem saídas devolve lista vazia', () => {
-    assert.deepEqual(historico.listarSaidasDoDia('2026-02-05', dados), []);
+  test('dia sem lançamentos devolve lista vazia', () => {
+    assert.deepEqual(historico.listarLancamentosDoDia('2026-02-05', dados), []);
+  });
+});
+
+describe('listarLancamentosDoProdutor', () => {
+  test('traz só os do produtor, do mais recente para o mais antigo', () => {
+    assert.deepEqual(
+      historico.listarLancamentosDoProdutor(1, dados).map((l) => l.id),
+      [3, 2, 1],
+    );
   });
 });

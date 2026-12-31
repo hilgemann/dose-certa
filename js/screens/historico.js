@@ -1,48 +1,53 @@
 import { dataLocalIso, ehDataIso, somarDias } from '../core/datas.js';
-import { listarSaidasDoDia } from '../core/historico.js';
+import { listarLancamentosDoDia } from '../core/historico.js';
 import { listarTudo } from '../db/banco.js';
-import { contar, criar, quantidadeDeDoses } from './elementos.js';
+import { contar, criar } from './elementos.js';
+import { linhaDoLancamento } from './linha-lancamento.js';
 
-export async function telaHistorico(db) {
+/** @param dataIso dia a mostrar; sem ele, hoje */
+export async function telaHistorico(db, dataIso) {
   const dados = await listarTudo(db);
+  const hoje = dataLocalIso(new Date());
 
-  const dia = criar('input', { type: 'date', value: dataLocalIso(new Date()), ariaLabel: 'Dia' });
+  const dia = criar('input', {
+    type: 'date',
+    value: ehDataIso(dataIso) ? dataIso : hoje,
+    ariaLabel: 'Dia',
+  });
   const resumo = criar('p', { className: 'aviso', role: 'status' });
   const lista = criar('ul', { className: 'lista' });
 
   const atualizar = () => {
-    const saidas = ehDataIso(dia.value) ? listarSaidasDoDia(dia.value, dados) : [];
-    const doses = saidas.reduce((total, s) => total + s.quantidade, 0);
-    resumo.textContent = saidas.length > 0
-      ? `Total do dia: ${contar(doses, 'dose usada', 'doses usadas')}.`
-      : 'Nenhum uso lançado neste dia.';
-    lista.replaceChildren(...saidas.map(linhaDaSaida));
+    const lancamentos = ehDataIso(dia.value) ? listarLancamentosDoDia(dia.value, dados) : [];
+    const usadas = lancamentos
+      .filter((l) => l.tipo === 'saida')
+      .reduce((total, l) => total + l.quantidade, 0);
+    resumo.textContent = lancamentos.length > 0
+      ? `Total do dia: ${contar(usadas, 'dose usada', 'doses usadas')}. Toque num lançamento para corrigir.`
+      : 'Nenhum lançamento neste dia.';
+    lista.replaceChildren(...lancamentos.map((l) => linhaDoLancamento(l, l.produtor)));
+  };
+  const mudarDia = () => {
+    atualizar();
+    // Guarda o dia no endereço, para voltar a ele depois de abrir um lançamento.
+    if (ehDataIso(dia.value)) history.replaceState(null, '', `#/historico/${dia.value}`);
   };
   const botaoDeDia = (texto, rotulo, dias) => {
     const botao = criar('button', { type: 'button', ariaLabel: rotulo }, texto);
     botao.addEventListener('click', () => {
-      dia.value = somarDias(ehDataIso(dia.value) ? dia.value : dataLocalIso(new Date()), dias);
-      atualizar();
+      dia.value = somarDias(ehDataIso(dia.value) ? dia.value : hoje, dias);
+      mudarDia();
     });
     return botao;
   };
-  dia.addEventListener('input', atualizar);
+  dia.addEventListener('input', mudarDia);
   atualizar();
 
   return [
-    criar('header', { className: 'topo' }, criar('h1', {}, 'Histórico de uso')),
+    criar('header', { className: 'topo' }, criar('h1', {}, 'Histórico')),
     criar('form', { className: 'escolher-dia' },
       botaoDeDia('‹', 'Dia anterior', -1), dia, botaoDeDia('›', 'Dia seguinte', 1)),
     resumo,
     lista,
   ];
-}
-
-function linhaDaSaida({ touro, produtor, quantidade, vacas }) {
-  return criar('li', { className: 'cartao linha' },
-    criar('div', { className: 'linha-texto' },
-      criar('span', { className: 'nome' }, touro),
-      criar('span', { className: 'detalhe' },
-        vacas ? `${produtor} · ${contar(vacas, 'vaca', 'vacas')}` : produtor)),
-    quantidadeDeDoses(quantidade));
 }

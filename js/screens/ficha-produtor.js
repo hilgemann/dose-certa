@@ -1,9 +1,12 @@
 import { detalharProdutor } from '../core/consultas.js';
+import { listarLancamentosDoProdutor } from '../core/historico.js';
 import { listarTudo } from '../db/banco.js';
 import { criar, formatar, marcaDeCor, quantidadeDeDoses } from './elementos.js';
+import { formatarData, linhaDoLancamento } from './linha-lancamento.js';
 
 export async function telaFichaProdutor(db, produtorId) {
-  const ficha = detalharProdutor(produtorId, await listarTudo(db));
+  const dados = await listarTudo(db);
+  const ficha = detalharProdutor(produtorId, dados);
   const voltar = criar('a', { className: 'voltar', href: '#/' }, '‹ Produtores');
   if (!ficha) {
     return [voltar, criar('p', { className: 'aviso' }, 'Produtor não encontrado.')];
@@ -22,8 +25,19 @@ export async function telaFichaProdutor(db, produtorId) {
       ...(ficha.total > 0
         ? [criar('a', { className: 'botao principal', href: `#/produtor/${ficha.id}/uso` }, 'Lançar uso')]
         : []),
-      criar('a', { className: 'botao', href: `#/produtor/${ficha.id}/entrada` }, 'Lançar entrada')),
+      criar('a', { className: 'botao', href: `#/produtor/${ficha.id}/entrada` }, 'Lançar entrada'),
+      criar('a', { className: 'botao', href: `#/produtor/${ficha.id}/editar` }, 'Editar cadastro')),
+    ...listaDeLancamentos(listarLancamentosDoProdutor(produtorId, dados)),
   ];
+}
+
+/** Fechada por padrão: serve para achar e corrigir um lançamento, qualquer que seja a data. */
+function listaDeLancamentos(lancamentos) {
+  if (lancamentos.length === 0) return [];
+  return [criar('details', { className: 'secao' },
+    criar('summary', {}, `Lançamentos (${formatar(lancamentos.length)})`),
+    criar('ul', { className: 'lista' },
+      ...lancamentos.map((l) => linhaDoLancamento(l, formatarData(l.data)))))];
 }
 
 function cartaoDoTouro({ nome_codigo, saldo, locais }) {
