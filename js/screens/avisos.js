@@ -1,8 +1,17 @@
-// Avisos acima das telas: instalação no iPhone e atualização do app.
+// Avisos fora das telas: instalação, atualização e confirmação de gravação.
 
 import { criar } from './elementos.js';
 
 const area = document.querySelector('#avisos');
+const gravado = document.querySelector('#gravado');
+let apagarGravado;
+
+/** Confirma por alguns segundos que algo foi gravado, mesmo trocando de tela. */
+export function avisarGravado(texto) {
+  gravado.textContent = `✓ ${texto}`;
+  clearTimeout(apagarGravado);
+  apagarGravado = setTimeout(() => { gravado.textContent = ''; }, 4000);
+}
 
 /**
  * Fora do ícone, orienta a instalar. Fica sempre visível: a aba do Safari guarda

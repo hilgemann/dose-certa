@@ -2,6 +2,7 @@ import { detalharProdutor } from '../core/consultas.js';
 import { apagarCadastro, editarProdutor } from '../core/correcao.js';
 import { listarTudo } from '../db/banco.js';
 import { aplicar } from '../db/alteracoes.js';
+import { avisarGravado } from './avisos.js';
 import { criar } from './elementos.js';
 import { areaDeApagar, campo, entradaDeTexto, formulario, grupo } from './formulario.js';
 
@@ -22,6 +23,7 @@ export async function telaEditarProdutor(db, id) {
       aoConfirmar: async () => {
         const campos = { nome: nome.value, contato: contato.value };
         await aplicar(db, (dados) => editarProdutor(id, campos, dados));
+        avisarGravado('Produtor gravado.');
         location.replace(`#/produtor/${id}`);
       },
     },
@@ -43,6 +45,7 @@ export async function telaEditarProdutor(db, id) {
       pergunta: `Apagar ${ficha.nome} e os touros cadastrados nele? Não dá para desfazer.`,
       aoApagar: async () => {
         await aplicar(db, (dados) => apagarCadastro('produtores', id, dados));
+        avisarGravado('Produtor apagado.');
         location.replace('#/');
       },
     }),

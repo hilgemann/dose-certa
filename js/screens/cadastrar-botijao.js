@@ -3,6 +3,7 @@ import { apagarCadastro, editarBotijao } from '../core/correcao.js';
 import { listarTudo } from '../db/banco.js';
 import { aplicar } from '../db/alteracoes.js';
 import { adicionarBotijao } from '../db/cadastros.js';
+import { avisarGravado } from './avisos.js';
 import { criar, marcaDeCor } from './elementos.js';
 import {
   areaDeApagar, campo, entradaDeNumero, entradaDeTexto, escolha, formulario, grupo, lerNumero, lista,
@@ -62,6 +63,7 @@ export async function telaCadastrarBotijao(db, id) {
         };
         if (atual) await aplicar(db, (dados) => editarBotijao(id, campos, dados));
         const idGravado = id ?? await adicionarBotijao(db, criarBotijao(campos, botijoes));
+        avisarGravado('Botijão gravado.');
         location.replace(`#/mapa/${idGravado}`);
       },
     },
@@ -82,6 +84,7 @@ export async function telaCadastrarBotijao(db, id) {
       pergunta: `Apagar ${atual.apelido} e seus canecões? Não dá para desfazer.`,
       aoApagar: async () => {
         await aplicar(db, (dados) => apagarCadastro('botijoes', id, dados));
+        avisarGravado('Botijão apagado.');
         location.replace('#/mapa');
       },
     })] : []),

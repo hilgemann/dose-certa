@@ -3,6 +3,7 @@ import { dataLocalIso } from '../core/datas.js';
 import { registrarSaida } from '../core/estoque.js';
 import { listarTudo } from '../db/banco.js';
 import { lancar } from '../db/lancamentos.js';
+import { avisarGravado } from './avisos.js';
 import { contar, criar, formatar, marcaDeCor } from './elementos.js';
 import {
   campo, entradaDeNumero, escolha, formulario, grupo, lerNumero, mensagemDeErro, stepper,
@@ -45,7 +46,11 @@ export async function telaLancarUso(db, produtorId) {
     {
       textoDoBotao: 'Confirmar uso',
       aoConfirmar: async () => {
-        await lancar(db, registrarSaida, lancamento());
+        const { transacao } = await lancar(db, registrarSaida, lancamento());
+        const { nome_codigo } = dados.touros.find((t) => t.id === transacao.touro_id);
+        avisarGravado(
+          `Uso gravado: ${contar(transacao.quantidade, 'dose', 'doses')} de ${nome_codigo}.`,
+        );
         location.replace(`#/produtor/${produtorId}`);
       },
     },

@@ -138,6 +138,13 @@ export function formulario({ textoDoBotao, aoConfirmar }, ...conteudo) {
   // O erro some assim que a pessoa começa a corrigir.
   elemento.addEventListener('input', () => { aviso.textContent = ''; });
 
+  // "Ir" no teclado do iPhone só fecha o teclado: gravar é sempre no botão.
+  elemento.addEventListener('keydown', (evento) => {
+    if (evento.key !== 'Enter' || evento.target.tagName !== 'INPUT') return;
+    evento.preventDefault();
+    evento.target.blur();
+  });
+
   let gravando = false;
   elemento.addEventListener('submit', async (evento) => {
     evento.preventDefault();

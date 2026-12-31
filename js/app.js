@@ -1,5 +1,6 @@
 // Inicialização e roteamento entre telas, pelo trecho da URL depois do "#".
 
+import { dataLocalIso } from './core/datas.js';
 import { abrirBanco } from './db/banco.js';
 import { emDesenvolvimento, semear } from './db/seed.js';
 import { telaBuscarProdutor } from './screens/buscar-produtor.js';
@@ -36,9 +37,11 @@ const ROTAS = [
 
 const raiz = document.querySelector('#tela');
 let ultimaNavegacao = 0;
+let diaMostrado;
 
 async function mostrarTela(db) {
   const navegacao = ++ultimaNavegacao;
+  diaMostrado = dataLocalIso(new Date());
   let tela;
   try {
     const [padrao, montar] = ROTAS.find(([rota]) => rota.test(location.hash));
@@ -73,6 +76,12 @@ try {
   const db = await abrirBanco();
   await semear(db); // só age em localhost e com o banco vazio
   addEventListener('hashchange', () => mostrarTela(db));
+  // O iPhone mantém o app aberto por dias: ao voltar em outro dia, remonta a tela
+  // para a data padrão dos lançamentos e o aviso de backup não ficarem velhos.
+  document.addEventListener('visibilitychange', () => {
+    const virouODia = diaMostrado !== dataLocalIso(new Date());
+    if (document.visibilityState === 'visible' && virouODia) mostrarTela(db);
+  });
   await mostrarTela(db);
 } catch (erro) {
   raiz.replaceChildren(...telaDeErro(erro));

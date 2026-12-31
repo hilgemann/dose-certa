@@ -1,6 +1,8 @@
 import { apagarLancamento, corrigirLancamento } from '../core/correcao.js';
+import { compararTextos } from '../core/textos.js';
 import { listarTudo } from '../db/banco.js';
 import { aplicar } from '../db/alteracoes.js';
+import { avisarGravado } from './avisos.js';
 import { contar, criar } from './elementos.js';
 import {
   areaDeApagar, campo, entradaDeNumero, escolhaDeCanecao, formulario, grupo, lerNumero, lista,
@@ -42,6 +44,7 @@ export async function telaCorrigirLancamento(db, id) {
       aoConfirmar: async () => {
         const corrigidos = campos();
         await aplicar(db, (atuais) => corrigirLancamento(id, corrigidos, atuais));
+        avisarGravado('Correção gravada.');
         location.replace(`#/historico/${corrigidos.data}`);
       },
     },
@@ -80,6 +83,7 @@ export async function telaCorrigirLancamento(db, id) {
         + 'O saldo será refeito. Não dá para desfazer.',
       aoApagar: async () => {
         await aplicar(db, (atuais) => apagarLancamento(id, atuais));
+        avisarGravado('Lançamento apagado.');
         location.replace(historicoDoDia);
       },
     }),
@@ -92,5 +96,5 @@ function opcoesDeTouro({ touros, produtores }) {
       valor: t.id,
       texto: `${t.nome_codigo} · ${produtores.find((p) => p.id === t.produtor_id).nome}`,
     }))
-    .sort((a, b) => a.texto.localeCompare(b.texto, 'pt-BR', { numeric: true }));
+    .sort((a, b) => compararTextos(a.texto, b.texto));
 }

@@ -1,6 +1,7 @@
 // Monta o mapa dos botijões a partir dos stores já lidos. Função pura.
 
 import { espacoLivreDoCanecao } from './estoque.js';
+import { compararTextos } from './textos.js';
 
 /** Botijões em ordem de apelido, cada um com seus canecões em ordem de número. */
 export function mapearBotijoes(dados) {
@@ -37,8 +38,4 @@ function mapearCanecao(canecao, botijao, { alocacoes, touros, produtores }) {
     passou_da_estimativa: espacoLivre < 0,
     conteudo,
   };
-}
-
-function compararTextos(a, b) {
-  return a.localeCompare(b, 'pt-BR', { numeric: true });
 }

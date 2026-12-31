@@ -615,6 +615,40 @@ button.perigo {
   font-weight: 600;
 }
 
+/* O campo de data do iOS ignora a largura e sai da margem sem isto. */
+input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+
+input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* Confirmação de gravação, logo acima da barra fixa */
+
+#gravado {
+  position: fixed;
+  right: calc(var(--margem) + env(safe-area-inset-right));
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  left: calc(var(--margem) + env(safe-area-inset-left));
+  z-index: 1;
+  max-width: 608px;
+  margin: 0 auto;
+  padding: 16px;
+  border-radius: 14px;
+  background: #12a150;
+  color: #04140a;
+  font-size: 20px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+#gravado:empty {
+  display: none;
+}
+
 /* Correção */
 
 .secao {

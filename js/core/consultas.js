@@ -1,6 +1,7 @@
 // Montam o que as telas mostram, a partir dos stores já lidos. Funções puras.
 
 import { saldoDoTouro, totalDoProdutor } from './estoque.js';
+import { compararTextos } from './textos.js';
 
 /** Uma linha por produtor, em ordem alfabética, para a tela de busca. */
 export function resumirProdutores(dados) {
@@ -57,8 +58,4 @@ function localizar(touros, { botijoes, canecoes, alocacoes }) {
       };
     })
     .sort((a, b) => compararTextos(a.botijao, b.botijao) || a.numero - b.numero);
-}
-
-function compararTextos(a, b) {
-  return a.localeCompare(b, 'pt-BR', { numeric: true });
 }

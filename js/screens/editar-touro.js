@@ -1,6 +1,7 @@
 import { apagarCadastro, editarTouro } from '../core/correcao.js';
 import { obter } from '../db/banco.js';
 import { aplicar } from '../db/alteracoes.js';
+import { avisarGravado } from './avisos.js';
 import { criar } from './elementos.js';
 import { areaDeApagar, campo, entradaDeTexto, formulario } from './formulario.js';
 
@@ -21,6 +22,7 @@ export async function telaEditarTouro(db, id) {
       aoConfirmar: async () => {
         const campos = { nome_codigo: nome.value };
         await aplicar(db, (dados) => editarTouro(id, campos, dados));
+        avisarGravado('Touro gravado.');
         location.replace(ficha);
       },
     },
@@ -36,6 +38,7 @@ export async function telaEditarTouro(db, id) {
       pergunta: `Apagar ${touro.nome_codigo}? Não dá para desfazer.`,
       aoApagar: async () => {
         await aplicar(db, (dados) => apagarCadastro('touros', id, dados));
+        avisarGravado('Touro apagado.');
         location.replace(ficha);
       },
     }),
