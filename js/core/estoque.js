@@ -1,6 +1,8 @@
 // Regras de estoque (PROJETO.md, seção 5). Funções puras: recebem dados,
 // devolvem dados novos e nunca alteram o que receberam.
 
+import { ehDataIso } from './datas.js';
+
 export const CANECOES_POR_BOTIJAO = 6;
 
 /** Erro de regra de negócio. A mensagem pode ser mostrada ao usuário. */
@@ -87,11 +89,4 @@ function somarDoses(alocacoes) {
 
 function ehInteiroPositivo(valor) {
   return Number.isSafeInteger(valor) && valor > 0;
-}
-
-function ehDataIso(texto) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
-  // Datas como 2026-02-30 "transbordam" para março, por isso a comparação de volta.
-  const data = new Date(`${texto}T00:00:00Z`);
-  return !Number.isNaN(data.getTime()) && data.toISOString().startsWith(texto);
 }

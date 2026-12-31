@@ -566,6 +566,55 @@ form input.stepper-numero:not([type='radio']) {
   margin-top: 24px;
 }
 
+/* Backup */
+
+.ultimo-backup {
+  margin-top: 6px;
+  color: var(--texto-suave);
+  font-size: 20px;
+}
+
+.ultimo-backup.atrasado {
+  color: var(--destaque);
+  font-weight: 600;
+}
+
+.orientacao,
+.confirmacao {
+  display: grid;
+  gap: 12px;
+}
+
+.confirmacao {
+  margin-top: 16px;
+  border: 2px solid var(--destaque);
+}
+
+.confirmacao h2:focus {
+  outline: none;
+}
+
+.confirmacao .acoes {
+  margin-top: 8px;
+}
+
+button.perigo {
+  border-color: #ff6b6b;
+  background: #b3141a;
+}
+
+.lembrete {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  margin-bottom: 12px;
+  padding: 10px 16px;
+  border: 2px solid var(--destaque);
+  border-radius: 14px;
+  color: var(--destaque);
+  font-weight: 600;
+}
+
 /* Cores dos canecões físicos. Cor sem regra aqui aparece em cinza. */
 
 .cor {

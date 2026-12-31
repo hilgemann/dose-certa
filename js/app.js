@@ -8,6 +8,7 @@ import { telaLancarUso } from './screens/lancar-uso.js';
 import { telaLancarEntrada } from './screens/lancar-entrada.js';
 import { telaCadastrarBotijao } from './screens/cadastrar-botijao.js';
 import { telaMapaBotijoes } from './screens/mapa-botijoes.js';
+import { telaBackup } from './screens/backup.js';
 import { criar } from './screens/elementos.js';
 
 const ROTAS = [
@@ -18,6 +19,7 @@ const ROTAS = [
   [/^#\/mapa$/, (db) => telaMapaBotijoes(db)],
   [/^#\/mapa\/(\d+)$/, (db, id) => telaMapaBotijoes(db, Number(id))],
   [/^#\/botijao\/novo$/, (db) => telaCadastrarBotijao(db)],
+  [/^#\/backup$/, (db) => telaBackup(db)],
   [/^/, (db) => telaBuscarProdutor(db)], // qualquer outra: tela inicial
 ];
 

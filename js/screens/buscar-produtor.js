@@ -1,3 +1,4 @@
+import { lerUltimoBackup, precisaDeBackup } from '../backup/lembrete.js';
 import { buscarProdutores } from '../core/busca.js';
 import { resumirProdutores } from '../core/consultas.js';
 import { listarTudo } from '../db/banco.js';
@@ -39,13 +40,21 @@ export async function telaBuscarProdutor(db) {
 
   return [
     criar('header', { className: 'topo topo-fixo' }, criar('h1', {}, 'DoseCerta'), campo),
+    ...(resumos.length > 0 ? lembreteDeBackup() : []),
     lista,
     aviso,
   ];
 }
 
+function lembreteDeBackup() {
+  const ultimo = lerUltimoBackup();
+  if (!precisaDeBackup(ultimo, new Date())) return [];
+  const texto = ultimo ? 'O último backup tem mais de 7 dias.' : 'Nenhum backup feito ainda.';
+  return [criar('a', { className: 'lembrete', href: '#/backup' }, `${texto} Toque para fazer.`)];
+}
+
 function mensagem(resumos, encontrados) {
-  if (resumos.length === 0) return 'Nenhum produtor cadastrado.';
+  if (resumos.length === 0) return 'Nenhum produtor cadastrado. Toque em Entrada para começar.';
   if (encontrados.length === 0) return 'Nenhum produtor com esse nome.';
   return '';
 }
