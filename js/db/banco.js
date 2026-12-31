@@ -41,6 +41,15 @@ export async function listar(db, store) {
   return pedido.result;
 }
 
+/** Lê todos os stores numa única transação: { botijoes: [...], canecoes: [...], ... } */
+export async function listarTudo(db) {
+  const pedidos = {};
+  await emTransacao(db, STORES, 'readonly', (tx) => {
+    for (const store of STORES) pedidos[store] = tx.objectStore(store).getAll();
+  });
+  return Object.fromEntries(STORES.map((store) => [store, pedidos[store].result]));
+}
+
 /** Devolve o registro, ou undefined se não existir. */
 export async function obter(db, store, id) {
   let pedido;

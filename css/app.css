@@ -1,0 +1,268 @@
+/* Uso sob sol forte e com luva: fundo escuro, contraste alto, alvos grandes. */
+
+:root {
+  color-scheme: dark;
+  --fundo: #0b0f0d;
+  --cartao: #1a211d;
+  --cartao-tocado: #2b3630;
+  --borda: #46544c;
+  --texto: #ffffff;
+  --texto-suave: #c6d0ca;
+  --destaque: #ffd84a;
+  --margem: 16px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 18px/1.35 system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#tela {
+  max-width: 640px;
+  margin: 0 auto;
+  padding:
+    env(safe-area-inset-top)
+    calc(var(--margem) + env(safe-area-inset-right))
+    calc(var(--margem) + env(safe-area-inset-bottom))
+    calc(var(--margem) + env(safe-area-inset-left));
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+h1 {
+  font-size: 28px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* Topo */
+
+.topo {
+  padding: 12px 0 16px;
+}
+
+.topo-fixo {
+  position: sticky;
+  top: 0;
+  background: var(--fundo);
+  /* Cobre a lista que passa por baixo do relógio do iPhone. */
+  margin-top: calc(-1 * env(safe-area-inset-top));
+  padding-top: calc(12px + env(safe-area-inset-top));
+}
+
+.busca {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 2px solid var(--borda);
+  border-radius: 14px;
+  background: var(--cartao);
+  color: var(--texto);
+  font: inherit;
+  font-size: 22px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.busca::placeholder {
+  color: var(--texto-suave);
+  opacity: 1;
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  padding-right: 24px;
+  color: var(--destaque);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* Listas e cartões */
+
+.lista {
+  display: grid;
+  gap: 12px;
+}
+
+.cartao {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--cartao);
+}
+
+a.cartao:active {
+  background: var(--cartao-tocado);
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.linha-texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.nome {
+  display: block;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.detalhe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--texto-suave);
+}
+
+.doses {
+  flex: none;
+  text-align: right;
+  line-height: 1;
+  color: var(--texto-suave);
+  font-size: 16px;
+}
+
+.doses strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--destaque);
+  font-size: 38px;
+  font-variant-numeric: tabular-nums;
+}
+
+.aviso {
+  padding: 24px 0;
+  color: var(--texto-suave);
+  font-size: 20px;
+}
+
+.aviso:empty {
+  display: none;
+}
+
+/* Ficha */
+
+.ficha-topo {
+  padding-top: 0;
+}
+
+.contato {
+  margin-top: 4px;
+  color: var(--texto-suave);
+}
+
+.ficha-topo .doses {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 22px;
+}
+
+.ficha-topo .doses strong {
+  margin: 0;
+  font-size: 64px;
+}
+
+.locais {
+  margin-top: 12px;
+}
+
+.locais li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--borda);
+}
+
+.locais li:last-child {
+  padding-bottom: 0;
+}
+
+.locais strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.acoes {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+button {
+  min-height: 68px;
+  border: 2px solid var(--borda);
+  border-radius: 14px;
+  background: var(--cartao);
+  color: var(--texto);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+button.principal {
+  border-color: var(--destaque);
+  background: var(--destaque);
+  color: #1a1500;
+}
+
+button:disabled {
+  opacity: 0.45;
+}
+
+/* Cores dos canecões físicos. Cor sem regra aqui aparece em cinza. */
+
+.cor {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #7d8782;
+}
+
+.cor[data-cor='vermelho'] { background: #e5262b; }
+.cor[data-cor='azul'] { background: #1f6fff; }
+.cor[data-cor='verde'] { background: #12a150; }
+.cor[data-cor='amarelo'] { background: #ffe100; }
+.cor[data-cor='branco'] { background: #ffffff; }
+.cor[data-cor='laranja'] { background: #ff7a00; }
