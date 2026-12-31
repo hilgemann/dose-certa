@@ -1,0 +1,6 @@
+# Metadados que o Windows cria ao copiar arquivos para o WSL
+*Zone.Identifier
+
+# Backups contêm dados reais: o repositório é público (PROJETO.md, seção 10)
+dose-certa-backup-*.json
+*.csv
