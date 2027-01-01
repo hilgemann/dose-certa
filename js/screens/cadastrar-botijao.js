@@ -4,7 +4,7 @@ import { listarTudo } from '../db/banco.js';
 import { aplicar } from '../db/alteracoes.js';
 import { adicionarBotijao } from '../db/cadastros.js';
 import { avisarGravado } from './avisos.js';
-import { criar, marcaDeCor } from './elementos.js';
+import { barra, criar, marcaDeCor } from './elementos.js';
 import {
   areaDeApagar, campo, entradaDeNumero, entradaDeTexto, escolha, formulario, grupo, lerNumero, lista,
 } from './formulario.js';
@@ -15,7 +15,7 @@ export async function telaCadastrarBotijao(db, id) {
   const atual = botijoes.find((b) => b.id === id);
   if (id !== undefined && !atual) {
     return [
-      criar('a', { className: 'voltar', href: '#/mapa' }, '‹ Botijões'),
+      barra('#/mapa', 'Botijões'),
       criar('p', { className: 'aviso' }, 'Botijão não encontrado.'),
     ];
   }
@@ -76,7 +76,7 @@ export async function telaCadastrarBotijao(db, id) {
   );
 
   return [
-    criar('a', { className: 'voltar', href: '#/mapa' }, '‹ Botijões'),
+    barra('#/mapa', 'Botijões'),
     criar('header', { className: 'topo ficha-topo' }, criar('h1', {}, atual ? 'Editar botijão' : 'Cadastrar botijão')),
     elemento,
     ...(atual ? [areaDeApagar({

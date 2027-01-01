@@ -10,8 +10,7 @@ export async function telaMapaBotijoes(db, botijaoId) {
     : botijoes.find((b) => b.id === botijaoId);
 
   return [
-    criar('a', { className: 'voltar', href: '#/' }, '‹ Produtores'),
-    criar('header', { className: 'topo ficha-topo' }, criar('h1', {}, 'Mapa dos botijões')),
+    criar('header', { className: 'topo' }, criar('h1', {}, 'Mapa dos botijões')),
     ...(botijoes.length > 0 ? [seletorDeBotijao(botijoes, botijao)] : []),
     ...(botijao ? mapaDoBotijao(botijao) : [avisoSemBotijao(botijoes)]),
     ...(botijao

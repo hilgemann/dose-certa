@@ -35,8 +35,8 @@ export async function telaHistorico(db, dataIso) {
     // Guarda o dia no endereço, para voltar a ele depois de abrir um lançamento.
     if (ehDataIso(dia.value)) history.replaceState(null, '', `#/historico/${dia.value}`);
   };
-  const botaoDeDia = (texto, rotulo, dias) => {
-    const botao = criar('button', { type: 'button', ariaLabel: rotulo }, texto);
+  const botaoDeDia = (rotulo, dias) => {
+    const botao = criar('button', { type: 'button', ariaLabel: rotulo });
     botao.addEventListener('click', () => {
       dia.value = somarDias(ehDataIso(dia.value) ? dia.value : hoje, dias);
       mudarDia();
@@ -49,7 +49,7 @@ export async function telaHistorico(db, dataIso) {
   return [
     criar('header', { className: 'topo' }, criar('h1', {}, 'Histórico')),
     criar('form', { className: 'escolher-dia' },
-      botaoDeDia('‹', 'Dia anterior', -1), dia, botaoDeDia('›', 'Dia seguinte', 1)),
+      botaoDeDia('Dia anterior', -1), dia, botaoDeDia('Dia seguinte', 1)),
     resumo,
     lista,
   ];

@@ -14,6 +14,18 @@ export function marcaDeCor(cor) {
   return marca;
 }
 
+/**
+ * Barra do topo, como a do iOS: voltar à esquerda e, opcional, uma ação à direita.
+ * O título do meio repete o h1 quando ele sai da tela (ver js/app.js).
+ * @param acao { href, texto }
+ */
+export function barra(destino, texto, acao) {
+  return criar('div', { className: 'barra' },
+    criar('a', { className: 'voltar', href: destino }, texto),
+    criar('span', { className: 'barra-titulo', ariaHidden: 'true' }),
+    ...(acao ? [criar('a', { className: 'barra-acao', href: acao.href }, acao.texto)] : []));
+}
+
 /** contar(1, 'dose', 'doses') → "1 dose" */
 export function contar(numero, singular, plural) {
   return `${formatar(numero)} ${numero === 1 ? singular : plural}`;

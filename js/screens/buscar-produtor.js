@@ -39,7 +39,8 @@ export async function telaBuscarProdutor(db) {
   atualizar();
 
   return [
-    criar('header', { className: 'topo topo-fixo' }, criar('h1', {}, 'DoseCerta'), campo),
+    criar('header', { className: 'topo' }, criar('h1', {}, 'DoseCerta')),
+    criar('div', { className: 'busca-fixa' }, campo),
     ...(resumos.length > 0 ? lembreteDeBackup() : []),
     lista,
     aviso,

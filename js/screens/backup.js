@@ -109,8 +109,7 @@ export async function telaBackup(db) {
 
   mostrarUltimo();
   return [
-    criar('a', { className: 'voltar', href: '#/' }, '‹ Produtores'),
-    criar('header', { className: 'topo ficha-topo' }, criar('h1', {}, 'Backup'), ultimo),
+    criar('header', { className: 'topo' }, criar('h1', {}, 'Backup'), ultimo),
     criar('section', { className: 'cartao orientacao' },
       criar('p', {}, 'Os dados só existem neste iPhone. Sem backup, perder o aparelho é perder o estoque.'),
       criar('p', {},

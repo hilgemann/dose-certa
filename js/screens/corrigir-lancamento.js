@@ -3,7 +3,7 @@ import { compararTextos } from '../core/textos.js';
 import { listarTudo } from '../db/banco.js';
 import { aplicar } from '../db/alteracoes.js';
 import { avisarGravado } from './avisos.js';
-import { contar, criar } from './elementos.js';
+import { barra, contar, criar } from './elementos.js';
 import {
   areaDeApagar, campo, entradaDeNumero, escolhaDeCanecao, formulario, grupo, lerNumero, lista,
   mensagemDeErro, stepper,
@@ -20,7 +20,7 @@ export async function telaCorrigirLancamento(db, id) {
   const dados = await listarTudo(db);
   const lancamento = dados.transacoes.find((t) => t.id === id);
   const historicoDoDia = `#/historico/${lancamento?.data ?? ''}`;
-  const voltar = criar('a', { className: 'voltar', href: historicoDoDia }, '‹ Histórico');
+  const voltar = barra(historicoDoDia, 'Histórico');
   if (!lancamento) {
     return [voltar, criar('p', { className: 'aviso' }, 'Lançamento não encontrado.')];
   }

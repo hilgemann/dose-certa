@@ -155,6 +155,8 @@ Protótipo visual de referência: `prototipo_app_semen.html` (se estiver na past
 - Alvos de toque com **no mínimo 48 px**. Stepper e botões principais bem maiores.
 - Campos de texto com **fonte de 16 px ou mais**, para o iOS não dar zoom ao focar.
 - Respeitar a área segura do iPhone (`env(safe-area-inset-*)`).
+- **Aparência de app de iPhone:** fonte do sistema (nunca fonte baixada), título grande que encolhe na barra do topo, listas agrupadas com seta, controle segmentado para duas opções, abas embaixo. Telas abertas pelas abas não têm botão de voltar. Um só botão amarelo por tela.
+- Cores e medidas ficam nas variáveis do início de `css/app.css`. Animações curtas (até 300 ms), desligadas se o iPhone estiver com "Reduzir Movimento".
 - Fundo escuro, números grandes. Cor do canecão igual à do canecão físico.
 - Nenhuma tela pode depender de rede, nem mostrar erro por falta dela.
 

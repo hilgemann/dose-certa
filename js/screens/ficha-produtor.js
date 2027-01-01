@@ -1,32 +1,30 @@
 import { detalharProdutor } from '../core/consultas.js';
 import { listarLancamentosDoProdutor } from '../core/historico.js';
 import { listarTudo } from '../db/banco.js';
-import { criar, formatar, marcaDeCor, quantidadeDeDoses } from './elementos.js';
+import { barra, criar, formatar, marcaDeCor, quantidadeDeDoses } from './elementos.js';
 import { formatarData, linhaDoLancamento } from './linha-lancamento.js';
 
 export async function telaFichaProdutor(db, produtorId) {
   const dados = await listarTudo(db);
   const ficha = detalharProdutor(produtorId, dados);
-  const voltar = criar('a', { className: 'voltar', href: '#/' }, '‹ Produtores');
   if (!ficha) {
-    return [voltar, criar('p', { className: 'aviso' }, 'Produtor não encontrado.')];
+    return [barra('#/', 'Produtores'), criar('p', { className: 'aviso' }, 'Produtor não encontrado.')];
   }
 
   return [
-    voltar,
+    barra('#/', 'Produtores', { href: `#/produtor/${produtorId}/editar`, texto: 'Editar' }),
     criar('header', { className: 'topo ficha-topo' },
       criar('h1', {}, ficha.nome),
       ...(ficha.contato ? [criar('p', { className: 'contato' }, ficha.contato)] : []),
       quantidadeDeDoses(ficha.total)),
     ficha.touros.length > 0
-      ? criar('ul', { className: 'lista' }, ...ficha.touros.map(cartaoDoTouro))
+      ? criar('ul', { className: 'lista separada' }, ...ficha.touros.map(cartaoDoTouro))
       : criar('p', { className: 'aviso' }, 'Nenhum touro cadastrado.'),
     criar('div', { className: 'acoes' },
       ...(ficha.total > 0
         ? [criar('a', { className: 'botao principal', href: `#/produtor/${ficha.id}/uso` }, 'Lançar uso ou perda')]
         : []),
-      criar('a', { className: 'botao', href: `#/produtor/${ficha.id}/entrada` }, 'Lançar entrada'),
-      criar('a', { className: 'botao', href: `#/produtor/${ficha.id}/editar` }, 'Editar cadastro')),
+      criar('a', { className: 'botao', href: `#/produtor/${ficha.id}/entrada` }, 'Lançar entrada')),
     ...listaDeLancamentos(listarLancamentosDoProdutor(produtorId, dados)),
   ];
 }

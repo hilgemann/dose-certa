@@ -4,7 +4,7 @@ import { dataLocalIso } from '../core/datas.js';
 import { ehDaRaque, espacoLivreDoCanecao, raquesLivres, registrarEntrada } from '../core/estoque.js';
 import { listarTudo, obter } from '../db/banco.js';
 import { lancar } from '../db/lancamentos.js';
-import { contar, criar } from './elementos.js';
+import { barra, contar, criar } from './elementos.js';
 import {
   campo, entradaDeTexto, escolha, escolhaDeCanecao, formulario, grupo, lista, mensagemDeErro,
   stepper,
@@ -15,14 +15,13 @@ const NOVO = 'novo';
 /** @param produtorId pré-seleciona o produtor, quando aberta pela ficha */
 export async function telaLancarEntrada(db, produtorId) {
   const dados = await listarTudo(db);
-  const voltar = produtorId === undefined
-    ? criar('a', { className: 'voltar', href: '#/' }, '‹ Produtores')
-    : criar('a', { className: 'voltar', href: `#/produtor/${produtorId}` }, '‹ Ficha');
-  const topo = criar('header', { className: 'topo ficha-topo' }, criar('h1', {}, 'Lançar entrada'));
+  // Aberta pela barra de abas é tela raiz, sem botão de voltar.
+  const voltar = produtorId === undefined ? [] : [barra(`#/produtor/${produtorId}`, 'Ficha')];
+  const topo = criar('header', { className: 'topo' }, criar('h1', {}, 'Lançar entrada'));
 
   if (dados.canecoes.length === 0) {
     return [
-      voltar,
+      ...voltar,
       topo,
       criar('p', { className: 'aviso' }, 'Antes da primeira entrada, cadastre o botijão.'),
       criar('a', { className: 'botao principal', href: '#/botijao/novo' }, 'Cadastrar botijão'),
@@ -80,7 +79,7 @@ export async function telaLancarEntrada(db, produtorId) {
 
   produtor.addEventListener('change', montarTouros);
   montarTouros();
-  return [voltar, topo, elemento];
+  return [...voltar, topo, elemento];
 
   function montarTouros() {
     const ficha = detalharProdutor(Number(produtor.value), dados);

@@ -38,6 +38,11 @@ const ROTAS = [
 const raiz = document.querySelector('#tela');
 let ultimaNavegacao = 0;
 let diaMostrado;
+let vigiaDoTitulo;
+/** Sentido do último toque num link: 'avancar', 'voltar' ou undefined (abas e gravações). */
+let direcao;
+/** Rolagem de cada tela, para voltar ao mesmo ponto da lista. */
+const posicoes = new Map();
 
 async function mostrarTela(db) {
   const navegacao = ++ultimaNavegacao;
@@ -53,11 +58,52 @@ async function mostrarTela(db) {
   if (navegacao !== ultimaNavegacao) return;
   raiz.replaceChildren(...tela);
   marcarNavegacao();
-  scrollTo(0, 0);
+  prepararBarra();
+  scrollTo(0, direcao === 'voltar' ? posicoes.get(location.hash) ?? 0 : 0);
+  animarEntrada();
 }
 
+document.addEventListener('click', ({ target }) => {
+  const link = target.closest('a[href^="#"]');
+  if (!link) return;
+  posicoes.set(location.hash, scrollY);
+  if (link.closest('.navegacao')) direcao = undefined;
+  else direcao = link.matches('.voltar') ? 'voltar' : 'avancar';
+});
+
+/** Desliza a tela nova, como no iOS. Não atrasa o toque: a tela já está ativa. */
+function animarEntrada() {
+  const sentido = { avancar: 1, voltar: -1 }[direcao];
+  direcao = undefined;
+  if (!sentido || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  raiz.animate(
+    [{ transform: `translateX(${sentido * 48}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: 260, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+  );
+}
+
+/** Mostra o título pequeno na barra quando o grande rola para fora da tela. */
+function prepararBarra() {
+  vigiaDoTitulo?.disconnect();
+  const barra = raiz.querySelector('.barra');
+  const titulo = raiz.querySelector('h1');
+  if (!barra || !titulo) return;
+  barra.querySelector('.barra-titulo').textContent = titulo.textContent;
+  vigiaDoTitulo = new IntersectionObserver(
+    ([{ isIntersecting }]) => barra.classList.toggle('rolou', !isIntersecting),
+    { rootMargin: `-${Math.round(barra.getBoundingClientRect().bottom)}px 0px 0px` },
+  );
+  vigiaDoTitulo.observe(titulo);
+}
+
+/** Telas internas mantêm acesa a aba de onde saem, como no iOS. */
+const ABA_DA_TELA = {
+  produtor: '', touro: '', botijao: 'mapa', lancamento: 'historico', 'entrada-gravada': 'entrada',
+};
+
 function marcarNavegacao() {
-  const [, atual = ''] = location.hash.split('/');
+  const [, tela = ''] = location.hash.split('/');
+  const atual = ABA_DA_TELA[tela] ?? tela;
   for (const link of document.querySelectorAll('.navegacao a')) {
     const [, destino] = link.hash.split('/');
     link.ariaCurrent = destino === atual ? 'page' : null;

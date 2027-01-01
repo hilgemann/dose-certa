@@ -4,7 +4,7 @@ import { ehDaRaque, registrarPerda, registrarSaida } from '../core/estoque.js';
 import { listarTudo } from '../db/banco.js';
 import { lancar } from '../db/lancamentos.js';
 import { avisarGravado } from './avisos.js';
-import { contar, criar, formatar, marcaDeCor } from './elementos.js';
+import { barra, contar, criar, formatar, marcaDeCor } from './elementos.js';
 import {
   campo, entradaDeNumero, escolha, formulario, grupo, lerNumero, mensagemDeErro, stepper,
 } from './formulario.js';
@@ -12,7 +12,7 @@ import {
 export async function telaLancarUso(db, produtorId) {
   const dados = await listarTudo(db);
   const ficha = detalharProdutor(produtorId, dados);
-  const voltar = criar('a', { className: 'voltar', href: `#/produtor/${produtorId}` }, '‹ Ficha');
+  const voltar = barra(`#/produtor/${produtorId}`, 'Ficha');
   const origens = (ficha?.touros ?? []).flatMap((touro) =>
     touro.locais.map((local) => ({ touro, local })));
   if (origens.length === 0) {

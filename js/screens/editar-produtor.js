@@ -3,14 +3,14 @@ import { apagarCadastro, editarProdutor } from '../core/correcao.js';
 import { listarTudo } from '../db/banco.js';
 import { aplicar } from '../db/alteracoes.js';
 import { avisarGravado } from './avisos.js';
-import { criar } from './elementos.js';
+import { barra, criar } from './elementos.js';
 import { areaDeApagar, campo, entradaDeTexto, formulario, grupo } from './formulario.js';
 
 export async function telaEditarProdutor(db, id) {
   const ficha = detalharProdutor(id, await listarTudo(db));
   if (!ficha) {
     return [
-      criar('a', { className: 'voltar', href: '#/' }, '‹ Produtores'),
+      barra('#/', 'Produtores'),
       criar('p', { className: 'aviso' }, 'Produtor não encontrado.'),
     ];
   }
@@ -32,13 +32,15 @@ export async function telaEditarProdutor(db, id) {
   );
 
   return [
-    criar('a', { className: 'voltar', href: `#/produtor/${id}` }, '‹ Ficha'),
+    barra(`#/produtor/${id}`, 'Ficha'),
     criar('header', { className: 'topo ficha-topo' }, criar('h1', {}, 'Editar produtor')),
     elemento,
     ...(ficha.touros.length > 0
       ? [criar('section', { className: 'secao' },
-        grupo('Editar touros', ...ficha.touros.map((touro) =>
-          criar('a', { className: 'botao', href: `#/touro/${touro.id}/editar` }, touro.nome_codigo))))]
+        grupo('Editar touros', criar('ul', { className: 'lista' }, ...ficha.touros.map((touro) =>
+          criar('li', {},
+            criar('a', { className: 'cartao linha', href: `#/touro/${touro.id}/editar` },
+              criar('span', { className: 'linha-texto nome' }, touro.nome_codigo)))))))]
       : []),
     areaDeApagar({
       texto: 'Apagar produtor',

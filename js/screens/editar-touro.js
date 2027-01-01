@@ -2,14 +2,14 @@ import { apagarCadastro, editarTouro } from '../core/correcao.js';
 import { obter } from '../db/banco.js';
 import { aplicar } from '../db/alteracoes.js';
 import { avisarGravado } from './avisos.js';
-import { criar } from './elementos.js';
+import { barra, criar } from './elementos.js';
 import { areaDeApagar, campo, entradaDeTexto, formulario } from './formulario.js';
 
 export async function telaEditarTouro(db, id) {
   const touro = await obter(db, 'touros', id);
   if (!touro) {
     return [
-      criar('a', { className: 'voltar', href: '#/' }, '‹ Produtores'),
+      barra('#/', 'Produtores'),
       criar('p', { className: 'aviso' }, 'Touro não encontrado.'),
     ];
   }
@@ -30,7 +30,7 @@ export async function telaEditarTouro(db, id) {
   );
 
   return [
-    criar('a', { className: 'voltar', href: ficha }, '‹ Ficha'),
+    barra(ficha, 'Ficha'),
     criar('header', { className: 'topo ficha-topo' }, criar('h1', {}, 'Editar touro')),
     elemento,
     areaDeApagar({
