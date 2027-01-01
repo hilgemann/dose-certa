@@ -66,6 +66,8 @@ Não trocar nenhuma dessas escolhas sem atualizar este documento primeiro.
 
 Hierarquia física: `Botijão → Canecão → Raque (Touro + Quantidade)`. O produtor é dono do touro.
 
+**Nome:** na tela e na planilha escreve-se sempre **"hack"** (o hack, os hacks). Neste documento, no código e no backup o campo se chama `raque`, nome com que foi publicado; não renomear, para não exigir conversão dos dados.
+
 A raque leva o nome ou código do touro. Um touro pode ter várias raques no mesmo canecão, então elas são numeradas **por touro e canecão** (Raque 1, Raque 2...). Cada raque com doses é uma alocação. Um número volta a ser usado quando a raque esvazia. A partida, impressa na palheta, não é registrada.
 
 Cada item abaixo é um *object store* do IndexedDB. Todos têm `id` numérico autoincrementado.
@@ -170,7 +172,7 @@ Os dados só existem neste iPhone. Perder o aparelho ou limpar o app significa p
 - Deve ser disparado por um toque do usuário (exigência do iOS).
 
 ### Exportar planilha de estoque (CSV)
-- Uma linha por alocação: produtor, touro, botijão, canecão, raque, saldo.
+- Uma linha por alocação: produtor, touro, botijão, canecão, hack, saldo.
 - UTF-8 com BOM e separador `;`, para abrir certo no Numbers e no Excel em português.
 - Serve para ler, imprimir e mandar a um produtor. **Não** serve para restaurar.
 

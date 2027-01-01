@@ -94,6 +94,6 @@ function linhaDoConteudo({ touro, produtor, raque, quantidade }) {
   return criar('li', {},
     criar('span', { className: 'linha-texto' },
       criar('span', { className: 'nome' }, touro),
-      criar('span', { className: 'detalhe' }, `Raque ${raque} · ${produtor}`)),
+      criar('span', { className: 'detalhe' }, `Hack ${raque} · ${produtor}`)),
     criar('strong', {}, contar(quantidade, 'dose', 'doses')));
 }

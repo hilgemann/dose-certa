@@ -60,7 +60,7 @@ export async function telaCorrigirLancamento(db, id) {
     },
     grupo('Touro', touro),
     grupo('Canecão', ...canecao.elementos),
-    campo('Número da raque', raque),
+    campo('Número do hack', raque),
     grupo(textos.doses, quantidade.elemento),
     preview,
     campo('Data', data),
@@ -71,7 +71,7 @@ export async function telaCorrigirLancamento(db, id) {
     try {
       const { gravar } = corrigirLancamento(id, { ...campos(), vacas: undefined }, dados);
       const { quantidade: saldo } = gravar.alocacoes.at(-1);
-      preview.textContent = `Com a correção, ficam ${contar(saldo, 'dose', 'doses')} nesta raque.`;
+      preview.textContent = `Com a correção, ficam ${contar(saldo, 'dose', 'doses')} neste hack.`;
       preview.classList.remove('preview-erro');
       botao.disabled = false;
     } catch (erro) {

@@ -51,12 +51,12 @@ export async function telaLancarEntrada(db, produtorId) {
 
   // Raque: as opções dependem do touro e do canecão
   const areaDaRaque = criar('div', { className: 'campos' });
-  const grupoDaRaque = grupo('Em qual raque', areaDaRaque);
+  const grupoDaRaque = grupo('Em qual hack', areaDaRaque);
   let raque;
   const quantasRaques = stepper(() => atualizar(), {
-    rotulo: 'Quantidade de raques', passos: [-1, 1],
+    rotulo: 'Quantidade de hacks', passos: [-1, 1],
   });
-  const grupoDeQuantas = grupo('Quantas raques novas', quantasRaques.elemento);
+  const grupoDeQuantas = grupo('Quantos hacks novos', quantasRaques.elemento);
 
   const quantidade = stepper(() => atualizar());
   const data = criar('input', { type: 'date', value: dataLocalIso(new Date()) });
@@ -72,7 +72,7 @@ export async function telaLancarEntrada(db, produtorId) {
     grupo('Touro', areaDoTouro, touroNovo),
     grupo('Guardar em qual canecão', ...canecao.elementos),
     grupoDaRaque,
-    grupo('Doses em cada raque', quantidade.elemento),
+    grupo('Doses em cada hack', quantidade.elemento),
     grupoDeQuantas,
     preview,
     campo('Data', data),
@@ -110,10 +110,10 @@ export async function telaLancarEntrada(db, produtorId) {
       .filter((a) => a.canecao_id === canecao.valor() && a.quantidade > 0)
       .sort((a, b) => a.raque - b.raque);
     raque = escolha('raque', [
-      { valor: NOVO, conteudo: ['Raque nova'] },
+      { valor: NOVO, conteudo: ['Hack novo'] },
       ...existentes.map((a) => ({
         valor: a.raque,
-        conteudo: [`Raque ${a.raque}: já tem ${contar(a.quantidade, 'dose', 'doses')}`],
+        conteudo: [`Hack ${a.raque}: já tem ${contar(a.quantidade, 'dose', 'doses')}`],
       })),
     ], NOVO, () => atualizar());
     areaDaRaque.replaceChildren(...raque.rotulos);
@@ -196,10 +196,10 @@ export async function telaLancarEntrada(db, produtorId) {
 
 function descreverRaques(lancamentos, saldo) {
   const doses = contar(saldo, 'dose', 'doses');
-  if (lancamentos.length === 1) return `a raque ${lancamentos[0].raque} fica com ${doses}.`;
+  if (lancamentos.length === 1) return `o hack ${lancamentos[0].raque} fica com ${doses}.`;
   const numeros = new Intl.ListFormat('pt-BR').format(lancamentos.map((l) => String(l.raque)));
   const total = contar(saldo * lancamentos.length, 'dose', 'doses');
-  return `raques ${numeros}, com ${doses} cada. Ao todo, ${total}.`;
+  return `hacks ${numeros}, com ${doses} cada. Ao todo, ${total}.`;
 }
 
 /** Depois de uma compra, oferece o backup: é o evento mais custoso de perder. */
@@ -209,7 +209,7 @@ function entradaGravada(touro, transacoes) {
     criar('header', { className: 'topo' }, criar('h1', {}, 'Entrada gravada')),
     criar('p', { className: 'aviso', role: 'status' },
       `${contar(total, 'dose', 'doses')} de ${touro.nome_codigo}, ` +
-      `em ${contar(transacoes.length, 'raque', 'raques')}. ` +
+      `em ${contar(transacoes.length, 'hack', 'hacks')}. ` +
       'Faça um backup agora para não perder esta compra.'),
     criar('div', { className: 'acoes' },
       criar('a', { className: 'botao principal', href: '#/backup' }, 'Fazer backup'),

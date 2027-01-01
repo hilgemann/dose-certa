@@ -111,7 +111,7 @@ describe('raquesLivres', () => {
     test(`recusa ${quantas} raques`, () => {
       assert.throws(
         () => estoque.raquesLivres(1, 10, quantas, alocacoes),
-        { name: 'ErroEstoque', message: /raques/ },
+        { name: 'ErroEstoque', message: /hacks/ },
       );
     });
   }
@@ -174,7 +174,7 @@ for (const operacao of ['registrarSaida', 'registrarPerda', 'registrarEntrada'])
       test(`rejeita raque ${JSON.stringify(raque) ?? 'ausente'} (${typeof raque})`, () => {
         assert.throws(
           () => estoque[operacao](undefined, lancamento({ raque })),
-          { name: 'ErroEstoque', message: /raque/ },
+          { name: 'ErroEstoque', message: /hack/ },
         );
       });
     }

@@ -2,7 +2,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as csv from '../js/backup/exportar-csv.js';
 
-const CABECALHO = '\uFEFFprodutor;touro;botijão;canecão;raque;saldo\r\n';
+const CABECALHO = '\uFEFFprodutor;touro;botijão;canecão;hack;saldo\r\n';
 
 /** Estoque de uma única alocação, com os textos informados. */
 const umaLinha = ({ produtor = 'Sítio Um', touro = 'Touro A', botijao = 'BOT-01' }) => ({

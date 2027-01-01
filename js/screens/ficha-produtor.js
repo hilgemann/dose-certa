@@ -53,6 +53,6 @@ function cartaoDoTouro({ nome_codigo, saldo, locais }) {
 function linhaDoLocal({ botijao, numero, cor, raque, quantidade }) {
   return criar('li', {},
     marcaDeCor(cor),
-    criar('span', { className: 'linha-texto' }, `${botijao} · Canecão ${numero} · Raque ${raque}`),
+    criar('span', { className: 'linha-texto' }, `${botijao} · Canecão ${numero} · Hack ${raque}`),
     criar('strong', {}, formatar(quantidade)));
 }

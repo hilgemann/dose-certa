@@ -4,7 +4,7 @@ const TIPOS = { entrada: 'Entrada', saida: 'Uso', perda: 'Perda' };
 
 /** Lançamento numa lista. Tocar abre a correção. `detalhe`: produtor ou data. */
 export function linhaDoLancamento({ id, tipo, touro, raque, quantidade, vacas }, detalhe) {
-  const partes = [TIPOS[tipo], detalhe, `Raque ${raque}`];
+  const partes = [TIPOS[tipo], detalhe, `Hack ${raque}`];
   if (vacas) partes.push(contar(vacas, 'vaca', 'vacas'));
   return criar('li', {},
     criar('a', { className: 'cartao linha', href: `#/lancamento/${id}` },

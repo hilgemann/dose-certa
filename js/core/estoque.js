@@ -64,7 +64,7 @@ export function registrarEntrada(alocacao, lancamento) {
  */
 export function raquesLivres(canecaoId, touroId, quantas, alocacoes) {
   if (!ehInteiroPositivo(quantas) || quantas > MAXIMO_DE_RAQUES) {
-    throw new ErroEstoque(`Informe quantas raques são, de 1 a ${MAXIMO_DE_RAQUES}.`);
+    throw new ErroEstoque(`Informe quantos hacks são, de 1 a ${MAXIMO_DE_RAQUES}.`);
   }
   const ocupadas = new Set(alocacoes
     .filter((a) => a.canecao_id === canecaoId && a.touro_id === touroId && a.quantidade > 0)
@@ -105,10 +105,10 @@ function validarLancamento(alocacao, { canecao_id, touro_id, raque, quantidade, 
     throw new ErroEstoque('Informe o canecão e o touro.');
   }
   if (!ehInteiroPositivo(raque)) {
-    throw new ErroEstoque('Informe o número da raque.');
+    throw new ErroEstoque('Informe o número do hack.');
   }
   if (alocacao && !ehDaRaque({ canecao_id, touro_id, raque })(alocacao)) {
-    throw new ErroEstoque('O saldo não corresponde à raque do lançamento.');
+    throw new ErroEstoque('O saldo não corresponde ao hack do lançamento.');
   }
   if (!ehInteiroPositivo(quantidade)) {
     throw new ErroEstoque('A quantidade deve ser um número inteiro maior que zero.');

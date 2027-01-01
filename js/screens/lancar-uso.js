@@ -62,7 +62,7 @@ export async function telaLancarUso(db, produtorId) {
       },
     },
     grupo('O que aconteceu', criar('div', { className: 'duas-colunas' }, ...tipo.rotulos)),
-    grupo('De qual raque', ...origem.rotulos),
+    grupo('De qual hack', ...origem.rotulos),
     grupo('Doses', quantidade.elemento),
     preview,
     campo('Data', data),
@@ -78,7 +78,7 @@ export async function telaLancarUso(db, produtorId) {
     try {
       const { alocacao } = registrarSaida(atual, pedido);
       preview.textContent =
-        `${touro.nome_codigo}: ficam ${contar(alocacao.quantidade, 'dose', 'doses')} nesta raque.`;
+        `${touro.nome_codigo}: ficam ${contar(alocacao.quantidade, 'dose', 'doses')} neste hack.`;
       preview.classList.remove('preview-erro');
       botao.disabled = false;
     } catch (erro) {
@@ -103,7 +103,7 @@ function conteudoDaOrigem({ touro, local }) {
     marcaDeCor(local.cor),
     criar('span', { className: 'linha-texto' },
       criar('span', { className: 'nome' }, touro.nome_codigo),
-      criar('span', { className: 'detalhe' }, `${local.botijao} · Canecão\u00a0${local.numero} · Raque\u00a0${local.raque}`)),
+      criar('span', { className: 'detalhe' }, `${local.botijao} · Canecão\u00a0${local.numero} · Hack\u00a0${local.raque}`)),
     criar('strong', {}, formatar(local.quantidade)),
   ];
 }

@@ -3,7 +3,7 @@
 import { dataLocalIso } from '../core/datas.js';
 
 const BOM = '\uFEFF'; // sem ele o Excel erra os acentos
-const COLUNAS = ['produtor', 'touro', 'botijão', 'canecão', 'raque', 'saldo'];
+const COLUNAS = ['produtor', 'touro', 'botijão', 'canecão', 'hack', 'saldo'];
 
 /** Uma linha por alocação, por produtor, touro e local. */
 export function gerarCsv({ botijoes, canecoes, produtores, touros, alocacoes }) {

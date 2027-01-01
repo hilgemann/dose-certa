@@ -121,7 +121,7 @@ describe('lerBackup', () => {
     ['id repetido', backupCom((b) => { b.dados.produtores[1].id = 1; }), `${DANIFICADO}produtores, registro 2, id repetido.`],
     ['saldo repetido para o mesmo canecão, touro e raque',
       backupCom((b) => { b.dados.alocacoes.push({ id: 3, canecao_id: 1, touro_id: 1, raque: 1, quantidade: 0 }); }),
-      `${DANIFICADO}saldos, registro 3, canecão, touro e raque repetidos.`],
+      `${DANIFICADO}saldos, registro 3, canecão, touro e hack repetidos.`],
     ['saldo diferente do histórico', backupCom((b) => { b.dados.alocacoes[0].quantidade = 43; }),
       `${DANIFICADO}o saldo de "Trovão Teste" não bate com o histórico.`],
     ['histórico com doses mas sem saldo', backupCom((b) => { b.dados.alocacoes.shift(); }),

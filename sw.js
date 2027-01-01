@@ -1,7 +1,7 @@
 // Service worker: deixa o app inteiro no aparelho, para abrir sem internet.
 
 // SUBIR a cada publicação que mude qualquer arquivo do app (PROJETO.md, seção 10).
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 
 // O domínio github.io é dividido com outros projetos: só mexer nos caches com este prefixo.
 const PREFIXO = 'dose-certa-';

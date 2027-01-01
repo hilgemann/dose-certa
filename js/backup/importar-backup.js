@@ -145,7 +145,7 @@ function validarSaldos({ alocacoes, transacoes, touros }) {
   alocacoes.forEach((alocacao, i) => {
     const chave = chaveDe(alocacao);
     if (diferencas.has(chave)) {
-      recusar(`${ROTULOS.alocacoes}, registro ${i + 1}, canecão, touro e raque repetidos`);
+      recusar(`${ROTULOS.alocacoes}, registro ${i + 1}, canecão, touro e hack repetidos`);
     }
     diferencas.set(chave, { touro_id: alocacao.touro_id, doses: alocacao.quantidade });
   });
