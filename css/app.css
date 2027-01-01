@@ -520,6 +520,11 @@ form input.stepper-numero:not([type='radio']) {
   border-radius: 0;
 }
 
+/* Sem contorno, o preto sumiria no fundo escuro. */
+.mapa-canecao .mapa-tampa[data-cor='preto'] {
+  box-shadow: inset 0 0 0 3px #ffffff;
+}
+
 .mapa-numero {
   min-width: 40px;
   white-space: nowrap;
@@ -735,4 +740,6 @@ details[open] summary::after {
 .cor[data-cor='verde'] { background: #12a150; }
 .cor[data-cor='amarelo'] { background: #ffe100; }
 .cor[data-cor='branco'] { background: #ffffff; }
+.cor[data-cor='preto'] { background: #000000; }
+/* Saiu das opções, mas pode existir em botijões já cadastrados. */
 .cor[data-cor='laranja'] { background: #ff7a00; }

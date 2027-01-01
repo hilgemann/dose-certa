@@ -4,7 +4,7 @@ import { CANECOES_POR_BOTIJAO, ErroEstoque } from './estoque.js';
 import { normalizar } from './textos.js';
 
 /** Cores oferecidas na tela. As mesmas têm regra em css/app.css. */
-export const CORES = ['vermelho', 'azul', 'verde', 'amarelo', 'branco', 'laranja'];
+export const CORES = ['vermelho', 'azul', 'verde', 'amarelo', 'branco', 'preto'];
 
 export function criarProdutor({ nome, contato }, produtores) {
   const nomeLimpo = exigirTexto(nome, 'Informe o nome do produtor.');

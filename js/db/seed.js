@@ -11,7 +11,7 @@ const BOTIJOES = [
   { id: 2, apelido: 'BOT-02', litragem: 32, capacidade_doses: 3000, tipo: 'campo', dono: 'cliente' },
 ];
 
-const CORES = ['vermelho', 'azul', 'verde', 'amarelo', 'branco', 'laranja'];
+const CORES = ['vermelho', 'azul', 'verde', 'amarelo', 'branco', 'preto'];
 
 const PRODUTORES = [
   { id: 1, nome: 'Sítio Exemplo São João', contato: '(00) 00000-0001' },
