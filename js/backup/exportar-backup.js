@@ -4,7 +4,7 @@ import { dataLocalIso } from '../core/datas.js';
 import { STORES } from '../db/banco.js';
 
 /** Aumentar sempre que o formato do arquivo mudar. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /** @param dados todos os stores, como em listarTudo() */
 export function gerarBackup(dados, agora) {

@@ -1,6 +1,6 @@
 import { detalharProdutor } from '../core/consultas.js';
 import { dataLocalIso } from '../core/datas.js';
-import { registrarSaida } from '../core/estoque.js';
+import { ehDaRaque, registrarPerda, registrarSaida } from '../core/estoque.js';
 import { listarTudo } from '../db/banco.js';
 import { lancar } from '../db/lancamentos.js';
 import { avisarGravado } from './avisos.js';
@@ -19,11 +19,17 @@ export async function telaLancarUso(db, produtorId) {
     return [voltar, criar('p', { className: 'aviso' }, 'Este produtor não tem doses em estoque.')];
   }
 
+  const tipo = escolha('tipo', [
+    { valor: registrarSaida, conteudo: ['Uso'] },
+    { valor: registrarPerda, conteudo: ['Perda'] },
+  ], registrarSaida, () => atualizar());
+  const ehPerda = () => tipo.valor() === registrarPerda;
   const preview = criar('p', { className: 'preview', role: 'status' });
   const quantidade = stepper(() => atualizar());
   const data = criar('input', { type: 'date', value: dataLocalIso(new Date()) });
   data.addEventListener('input', () => atualizar());
   const vacas = entradaDeNumero({ placeholder: 'Opcional' });
+  const campoDeVacas = campo('Vacas inseminadas', vacas);
   const origem = escolha(
     'origem',
     origens.map((o) => ({ valor: o, conteudo: conteudoDaOrigem(o) })),
@@ -36,6 +42,7 @@ export async function telaLancarUso(db, produtorId) {
     return {
       canecao_id: local.canecao_id,
       touro_id: touro.id,
+      raque: local.raque,
       quantidade: quantidade.valor(),
       data: data.value,
       vacas: lerNumero(vacas),
@@ -46,31 +53,32 @@ export async function telaLancarUso(db, produtorId) {
     {
       textoDoBotao: 'Confirmar uso',
       aoConfirmar: async () => {
-        const { transacao } = await lancar(db, registrarSaida, lancamento());
+        const [{ transacao }] = await lancar(db, tipo.valor(), lancamento());
         const { nome_codigo } = dados.touros.find((t) => t.id === transacao.touro_id);
         avisarGravado(
-          `Uso gravado: ${contar(transacao.quantidade, 'dose', 'doses')} de ${nome_codigo}.`,
+          `${ehPerda() ? 'Perda gravada' : 'Uso gravado'}: ${contar(transacao.quantidade, 'dose', 'doses')} de ${nome_codigo}.`,
         );
         location.replace(`#/produtor/${produtorId}`);
       },
     },
-    grupo('Touro e canecão', ...origem.rotulos),
-    grupo('Doses usadas', quantidade.elemento),
+    grupo('O que aconteceu', criar('div', { className: 'duas-colunas' }, ...tipo.rotulos)),
+    grupo('De qual raque', ...origem.rotulos),
+    grupo('Doses', quantidade.elemento),
     preview,
     campo('Data', data),
-    campo('Vacas inseminadas', vacas),
+    campoDeVacas,
   );
 
   function atualizar() {
+    campoDeVacas.hidden = ehPerda();
+    botao.textContent = ehPerda() ? 'Confirmar perda' : 'Confirmar uso';
     const { touro } = origem.valor();
     const pedido = { ...lancamento(), vacas: undefined };
-    const atual = dados.alocacoes.find(
-      (a) => a.canecao_id === pedido.canecao_id && a.touro_id === pedido.touro_id,
-    );
+    const atual = dados.alocacoes.find(ehDaRaque(pedido));
     try {
       const { alocacao } = registrarSaida(atual, pedido);
       preview.textContent =
-        `${touro.nome_codigo}: ficam ${contar(alocacao.quantidade, 'dose', 'doses')} neste canecão.`;
+        `${touro.nome_codigo}: ficam ${contar(alocacao.quantidade, 'dose', 'doses')} nesta raque.`;
       preview.classList.remove('preview-erro');
       botao.disabled = false;
     } catch (erro) {
@@ -84,7 +92,7 @@ export async function telaLancarUso(db, produtorId) {
   return [
     voltar,
     criar('header', { className: 'topo ficha-topo' },
-      criar('h1', {}, 'Lançar uso'),
+      criar('h1', {}, 'Lançar uso ou perda'),
       criar('p', { className: 'contato' }, ficha.nome)),
     elemento,
   ];
@@ -95,7 +103,7 @@ function conteudoDaOrigem({ touro, local }) {
     marcaDeCor(local.cor),
     criar('span', { className: 'linha-texto' },
       criar('span', { className: 'nome' }, touro.nome_codigo),
-      criar('span', { className: 'detalhe' }, `${local.botijao} · Canecão ${local.numero}`)),
+      criar('span', { className: 'detalhe' }, `${local.botijao} · Canecão\u00a0${local.numero} · Raque\u00a0${local.raque}`)),
     criar('strong', {}, formatar(local.quantidade)),
   ];
 }

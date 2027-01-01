@@ -27,15 +27,15 @@ const TOUROS = [
 ];
 
 const LANCAMENTOS = [
-  [registrarEntrada, { canecao_id: 1, touro_id: 1, quantidade: 50, data: '2026-01-10' }],
-  [registrarEntrada, { canecao_id: 2, touro_id: 2, quantidade: 30, data: '2026-01-10' }],
-  [registrarEntrada, { canecao_id: 7, touro_id: 1, quantidade: 20, data: '2026-01-12' }],
-  [registrarEntrada, { canecao_id: 3, touro_id: 3, quantidade: 120, data: '2026-01-15' }],
-  [registrarEntrada, { canecao_id: 3, touro_id: 4, quantidade: 10, data: '2026-01-20' }],
-  [registrarSaida, { canecao_id: 1, touro_id: 1, quantidade: 8, data: '2026-02-03', vacas: 7 }],
-  [registrarSaida, { canecao_id: 3, touro_id: 3, quantidade: 15, data: '2026-02-03' }],
-  [registrarSaida, { canecao_id: 3, touro_id: 4, quantidade: 10, data: '2026-02-05', vacas: 10 }],
-  [registrarEntrada, { canecao_id: 2, touro_id: 2, quantidade: 25, data: '2026-02-20' }],
+  [registrarEntrada, { canecao_id: 1, touro_id: 1, raque: 1, quantidade: 50, data: '2026-01-10' }],
+  [registrarEntrada, { canecao_id: 2, touro_id: 2, raque: 1, quantidade: 30, data: '2026-01-10' }],
+  [registrarEntrada, { canecao_id: 7, touro_id: 1, raque: 1, quantidade: 20, data: '2026-01-12' }],
+  [registrarEntrada, { canecao_id: 3, touro_id: 3, raque: 1, quantidade: 120, data: '2026-01-15' }],
+  [registrarEntrada, { canecao_id: 3, touro_id: 4, raque: 1, quantidade: 10, data: '2026-01-20' }],
+  [registrarSaida, { canecao_id: 1, touro_id: 1, raque: 1, quantidade: 8, data: '2026-02-03', vacas: 7 }],
+  [registrarSaida, { canecao_id: 3, touro_id: 3, raque: 1, quantidade: 15, data: '2026-02-03' }],
+  [registrarSaida, { canecao_id: 3, touro_id: 4, raque: 1, quantidade: 10, data: '2026-02-05', vacas: 10 }],
+  [registrarEntrada, { canecao_id: 2, touro_id: 2, raque: 1, quantidade: 25, data: '2026-02-20' }],
 ];
 
 export function emDesenvolvimento() {
@@ -47,7 +47,7 @@ export function montarSeed() {
   const saldos = new Map();
   const transacoes = [];
   for (const [calcular, lancamento] of LANCAMENTOS) {
-    const chave = `${lancamento.canecao_id}/${lancamento.touro_id}`;
+    const chave = `${lancamento.canecao_id}/${lancamento.touro_id}/${lancamento.raque}`;
     const { alocacao, transacao } = calcular(saldos.get(chave), lancamento);
     saldos.set(chave, alocacao);
     transacoes.push(transacao);

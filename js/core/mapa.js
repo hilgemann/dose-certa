@@ -20,12 +20,15 @@ export function mapearBotijoes(dados) {
 function mapearCanecao(canecao, botijao, { alocacoes, touros, produtores }) {
   const conteudo = alocacoes
     .filter((a) => a.canecao_id === canecao.id && a.quantidade > 0)
-    .map(({ touro_id, quantidade }) => {
+    .map(({ touro_id, raque, quantidade }) => {
       const touro = touros.find((t) => t.id === touro_id);
       const produtor = produtores.find((p) => p.id === touro.produtor_id);
-      return { touro: touro.nome_codigo, produtor: produtor.nome, quantidade };
+      return { touro: touro.nome_codigo, produtor: produtor.nome, raque, quantidade };
     })
-    .sort((a, b) => compararTextos(a.touro, b.touro) || compararTextos(a.produtor, b.produtor));
+    .sort((a, b) =>
+      compararTextos(a.touro, b.touro)
+      || compararTextos(a.produtor, b.produtor)
+      || a.raque - b.raque);
   const espacoLivre = espacoLivreDoCanecao(canecao, botijao, alocacoes);
 
   return {

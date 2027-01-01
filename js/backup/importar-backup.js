@@ -1,6 +1,7 @@
 // Lê e valida um backup sem tocar no banco. Gravar é com js/db/restaurar.js.
 
 import { ehDataIso } from '../core/datas.js';
+import { acrescentarRaque } from '../core/migracao.js';
 import { STORES } from '../db/banco.js';
 import { SCHEMA_VERSION } from './exportar-backup.js';
 
@@ -51,13 +52,15 @@ const CAMPOS = {
   alocacoes: {
     canecao_id: referencia('canecoes'),
     touro_id: referencia('touros'),
+    raque: ehInteiroPositivo,
     quantidade: (valor) => Number.isSafeInteger(valor) && valor >= 0,
   },
   transacoes: {
-    tipo: umDe('entrada', 'saida'),
+    tipo: umDe('entrada', 'saida', 'perda'),
     data: ehDataIso,
     touro_id: referencia('touros'),
     canecao_id: referencia('canecoes'),
+    raque: ehInteiroPositivo,
     quantidade: ehInteiroPositivo,
     vacas: opcional(ehInteiroPositivo),
   },
@@ -69,7 +72,7 @@ const CAMPOS = {
  * @throws ErroBackup se qualquer coisa no arquivo não estiver íntegra
  */
 export function lerBackup(texto) {
-  const backup = interpretar(texto);
+  const backup = converter(interpretar(texto));
   if (backup?.schema_version === undefined) {
     throw new ErroBackup('Este arquivo não é um backup do DoseCerta.');
   }
@@ -98,6 +101,16 @@ export function resumirBackup({ gerado_em, dados }) {
   };
 }
 
+/** Backups da versão 1 continuam valendo: ganham a raque que faltava. */
+function converter(backup) {
+  if (backup?.schema_version !== 1) return backup;
+  const dados = { ...backup.dados };
+  for (const store of ['alocacoes', 'transacoes']) {
+    if (Array.isArray(dados[store])) dados[store] = dados[store].map(acrescentarRaque);
+  }
+  return { ...backup, schema_version: 2, dados };
+}
+
 function interpretar(texto) {
   try {
     return JSON.parse(texto);
@@ -123,15 +136,16 @@ function validarRegistros(dados) {
   }
 }
 
-/** Regra 1 da seção 5: cada saldo é igual às entradas menos as saídas. */
+/** Regra 1 da seção 5: cada saldo é igual às entradas menos as saídas e perdas, raque a raque. */
 function validarSaldos({ alocacoes, transacoes, touros }) {
-  const chaveDe = ({ canecao_id, touro_id }) => `${canecao_id}/${touro_id}`;
+  const chaveDe = ({ canecao_id, touro_id, raque }) =>
+    `${canecao_id}/${touro_id}/${raque}`;
   const diferencas = new Map(); // chave → { touro_id, doses }
 
   alocacoes.forEach((alocacao, i) => {
     const chave = chaveDe(alocacao);
     if (diferencas.has(chave)) {
-      recusar(`${ROTULOS.alocacoes}, registro ${i + 1}, canecão e touro repetidos`);
+      recusar(`${ROTULOS.alocacoes}, registro ${i + 1}, canecão, touro e raque repetidos`);
     }
     diferencas.set(chave, { touro_id: alocacao.touro_id, doses: alocacao.quantidade });
   });

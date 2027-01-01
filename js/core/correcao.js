@@ -3,21 +3,24 @@
 // js/db/alteracoes.js: { gravar: { store: [registros] }, apagar: { store: [ids] } }.
 
 import { criarBotijao, criarProdutor, criarTouro } from './cadastro.js';
-import { ErroEstoque, registrarEntrada, registrarSaida } from './estoque.js';
+import {
+  ehDaRaque, ErroEstoque, registrarEntrada, registrarPerda, registrarSaida,
+} from './estoque.js';
+
+const REGRAS = { entrada: registrarEntrada, saida: registrarSaida, perda: registrarPerda };
 
 /**
  * Desfaz o lançamento antigo e aplica o corrigido, pelas mesmas regras de um novo.
- * @param campos { canecao_id, touro_id, quantidade, data, vacas? }; o tipo não muda
+ * @param campos { canecao_id, touro_id, raque, quantidade, data, vacas? }; o tipo não muda
  */
 export function corrigirLancamento(id, campos, { alocacoes, transacoes }) {
   const antigo = buscar(transacoes, id, 'Este lançamento não existe mais.');
   const desfeita = desfazer(antigo, alocacoes);
-  const mesmoLugar = ehDoLugar(antigo)(campos);
-  const base = mesmoLugar ? desfeita : alocacoes.find(ehDoLugar(campos));
+  const mesmaRaque = ehDaRaque(antigo)(campos);
+  const base = mesmaRaque ? desfeita : alocacoes.find(ehDaRaque(campos));
 
-  const registrar = antigo.tipo === 'entrada' ? registrarEntrada : registrarSaida;
-  const { alocacao, transacao } = registrar(base, campos);
-  const alteradas = mesmoLugar ? [alocacao] : [desfeita, alocacao];
+  const { alocacao, transacao } = REGRAS[antigo.tipo](base, campos);
+  const alteradas = mesmaRaque ? [alocacao] : [desfeita, alocacao];
   exigirSaldos(alteradas);
   return { gravar: { alocacoes: alteradas, transacoes: [{ ...transacao, id }] } };
 }
@@ -82,16 +85,13 @@ function buscar(registros, id, mensagem) {
   return registro;
 }
 
-const ehDoLugar = ({ canecao_id, touro_id }) => (outro) =>
-  outro.canecao_id === canecao_id && outro.touro_id === touro_id;
-
 const semO = (id, registros) => registros.filter((r) => r.id !== id);
 
 const idsDe = (registros, condicao) => registros.filter(condicao).map((r) => r.id);
 
 /** A alocação como se o lançamento nunca tivesse existido. Pode ficar negativa. */
 function desfazer(transacao, alocacoes) {
-  const alocacao = alocacoes.find(ehDoLugar(transacao));
+  const alocacao = alocacoes.find(ehDaRaque(transacao));
   const sinal = transacao.tipo === 'entrada' ? -1 : 1;
   return { ...alocacao, quantidade: alocacao.quantidade + sinal * transacao.quantidade };
 }
@@ -99,7 +99,7 @@ function desfazer(transacao, alocacoes) {
 function exigirSaldos(alocacoes) {
   if (alocacoes.some((a) => a.quantidade < 0)) {
     throw new ErroEstoque(
-      'O saldo ficaria negativo: doses desta entrada já foram usadas. Corrija os usos primeiro.',
+      'O saldo ficaria negativo: doses desta entrada já foram usadas. Corrija os usos e perdas primeiro.',
     );
   }
 }

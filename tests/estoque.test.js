@@ -2,10 +2,11 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as estoque from '../js/core/estoque.js';
 
-const alocacaoCom = (quantidade) => ({ id: 7, canecao_id: 1, touro_id: 10, quantidade });
+const alocacaoCom = (quantidade) => ({ id: 7, canecao_id: 1, touro_id: 10, raque: 1, quantidade });
 const lancamento = (campos = {}) => ({
   canecao_id: 1,
   touro_id: 10,
+  raque: 1,
   quantidade: 5,
   data: '2026-03-15',
   ...campos,
@@ -16,12 +17,13 @@ describe('registrarSaida', () => {
     const resultado = estoque.registrarSaida(alocacaoCom(20), lancamento());
 
     assert.deepEqual(resultado, {
-      alocacao: { id: 7, canecao_id: 1, touro_id: 10, quantidade: 15 },
+      alocacao: { id: 7, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 15 },
       transacao: {
         tipo: 'saida',
         data: '2026-03-15',
         touro_id: 10,
         canecao_id: 1,
+        raque: 1,
         quantidade: 5,
       },
     });
@@ -74,17 +76,63 @@ describe('registrarSaida', () => {
   }
 });
 
+describe('registrarPerda', () => {
+  test('reduz o saldo como uma saída, com tipo próprio e sem vacas', () => {
+    assert.deepEqual(estoque.registrarPerda(alocacaoCom(20), lancamento({ vacas: 3 })), {
+      alocacao: { id: 7, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 15 },
+      transacao: {
+        tipo: 'perda', data: '2026-03-15', touro_id: 10, canecao_id: 1, raque: 1, quantidade: 5,
+      },
+    });
+  });
+
+  test('rejeita perda acima do saldo', () => {
+    assert.throws(
+      () => estoque.registrarPerda(alocacaoCom(3), lancamento()),
+      { name: 'ErroEstoque', message: 'Saldo insuficiente: há 3 doses e você pediu 5.' },
+    );
+  });
+});
+
+describe('raquesLivres', () => {
+  const alocacoes = [
+    { canecao_id: 1, touro_id: 10, raque: 1, quantidade: 5 },
+    { canecao_id: 1, touro_id: 10, raque: 2, quantidade: 0 },
+    { canecao_id: 1, touro_id: 10, raque: 3, quantidade: 8 },
+    { canecao_id: 1, touro_id: 11, raque: 4, quantidade: 8 },
+    { canecao_id: 2, touro_id: 10, raque: 5, quantidade: 8 },
+  ];
+
+  test('reaproveita o número de raque vazia e pula as ocupadas', () => {
+    assert.deepEqual(estoque.raquesLivres(1, 10, 3, alocacoes), [2, 4, 5]);
+  });
+
+  for (const quantas of [0, 1.5, 51, undefined]) {
+    test(`recusa ${quantas} raques`, () => {
+      assert.throws(
+        () => estoque.raquesLivres(1, 10, quantas, alocacoes),
+        { name: 'ErroEstoque', message: /raques/ },
+      );
+    });
+  }
+
+  test('começa em 1 para touro novo', () => {
+    assert.deepEqual(estoque.raquesLivres(1, undefined, 2, alocacoes), [1, 2]);
+  });
+});
+
 describe('registrarEntrada', () => {
   test('cria a alocação quando ainda não existe, e gera o histórico', () => {
     const resultado = estoque.registrarEntrada(undefined, lancamento({ quantidade: 30 }));
 
     assert.deepEqual(resultado, {
-      alocacao: { canecao_id: 1, touro_id: 10, quantidade: 30 },
+      alocacao: { canecao_id: 1, touro_id: 10, raque: 1, quantidade: 30 },
       transacao: {
         tipo: 'entrada',
         data: '2026-03-15',
         touro_id: 10,
         canecao_id: 1,
+        raque: 1,
         quantidade: 30,
       },
     });
@@ -92,7 +140,7 @@ describe('registrarEntrada', () => {
 
   test('soma na alocação existente, mantendo o mesmo id', () => {
     const { alocacao } = estoque.registrarEntrada(alocacaoCom(20), lancamento({ quantidade: 30 }));
-    assert.deepEqual(alocacao, { id: 7, canecao_id: 1, touro_id: 10, quantidade: 50 });
+    assert.deepEqual(alocacao, { id: 7, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 50 });
   });
 
   test('não altera a alocação recebida', () => {
@@ -102,7 +150,7 @@ describe('registrarEntrada', () => {
   });
 });
 
-for (const operacao of ['registrarSaida', 'registrarEntrada']) {
+for (const operacao of ['registrarSaida', 'registrarPerda', 'registrarEntrada']) {
   describe(`${operacao}: dados inválidos`, () => {
     for (const quantidade of [0, -1, 1.5, NaN, '5', undefined]) {
       test(`rejeita quantidade ${JSON.stringify(quantidade) ?? 'ausente'} (${typeof quantidade})`, () => {
@@ -121,6 +169,22 @@ for (const operacao of ['registrarSaida', 'registrarEntrada']) {
         );
       });
     }
+
+    for (const raque of [undefined, 0, 1.5, '1']) {
+      test(`rejeita raque ${JSON.stringify(raque) ?? 'ausente'} (${typeof raque})`, () => {
+        assert.throws(
+          () => estoque[operacao](undefined, lancamento({ raque })),
+          { name: 'ErroEstoque', message: /raque/ },
+        );
+      });
+    }
+
+    test('rejeita alocação de outra raque', () => {
+      assert.throws(
+        () => estoque[operacao]({ ...alocacaoCom(20), raque: 2 }, lancamento()),
+        { name: 'ErroEstoque', message: /não corresponde/ },
+      );
+    });
 
     for (const campo of ['canecao_id', 'touro_id']) {
       test(`rejeita lançamento sem ${campo}`, () => {
@@ -147,10 +211,10 @@ describe('totais', () => {
     { id: 12, produtor_id: 2, nome_codigo: 'Touro C' },
   ];
   const alocacoes = [
-    { id: 1, canecao_id: 1, touro_id: 10, quantidade: 20 },
-    { id: 2, canecao_id: 2, touro_id: 10, quantidade: 5 },
-    { id: 3, canecao_id: 1, touro_id: 11, quantidade: 7 },
-    { id: 4, canecao_id: 1, touro_id: 12, quantidade: 100 },
+    { id: 1, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 20 },
+    { id: 2, canecao_id: 2, touro_id: 10, raque: 1, quantidade: 5 },
+    { id: 3, canecao_id: 1, touro_id: 11, raque: 1, quantidade: 7 },
+    { id: 4, canecao_id: 1, touro_id: 12, raque: 1, quantidade: 100 },
   ];
 
   test('saldo do touro soma os canecões em que ele está', () => {
@@ -176,9 +240,9 @@ describe('espacoLivreDoCanecao', () => {
 
   test('desconta só as doses alocadas naquele canecão', () => {
     const alocacoes = [
-      { canecao_id: 1, touro_id: 10, quantidade: 50 },
-      { canecao_id: 1, touro_id: 11, quantidade: 30 },
-      { canecao_id: 2, touro_id: 10, quantidade: 100 },
+      { canecao_id: 1, touro_id: 10, raque: 1, quantidade: 50 },
+      { canecao_id: 1, touro_id: 11, raque: 1, quantidade: 30 },
+      { canecao_id: 2, touro_id: 10, raque: 1, quantidade: 100 },
     ];
     assert.equal(estoque.espacoLivreDoCanecao(canecao, botijao, alocacoes), 120);
   });

@@ -90,10 +90,10 @@ function conteudoDoCanecao({ numero, cor, doses, espaco_livre, passou_da_estimat
   ];
 }
 
-function linhaDoConteudo({ touro, produtor, quantidade }) {
+function linhaDoConteudo({ touro, produtor, raque, quantidade }) {
   return criar('li', {},
     criar('span', { className: 'linha-texto' },
       criar('span', { className: 'nome' }, touro),
-      criar('span', { className: 'detalhe' }, produtor)),
+      criar('span', { className: 'detalhe' }, `Raque ${raque} · ${produtor}`)),
     criar('strong', {}, contar(quantidade, 'dose', 'doses')));
 }

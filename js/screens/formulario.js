@@ -30,16 +30,18 @@ export function lista(opcoes, selecionado) {
 }
 
 /** Número grande, editável, com botões grandes de somar e subtrair. */
-export function stepper(aoMudar, inicial = 1) {
+export function stepper(aoMudar, {
+  inicial = 1, rotulo = 'Quantidade de doses', passos = [-10, -1, 1, 10],
+} = {}) {
   const numero = entradaDeNumero({
     className: 'stepper-numero',
     value: String(inicial),
-    ariaLabel: 'Quantidade de doses',
+    ariaLabel: rotulo,
   });
   numero.addEventListener('input', aoMudar);
   numero.addEventListener('focus', () => numero.select());
 
-  const botoes = [-10, -1, 1, 10].map((passo) => {
+  const botoes = passos.map((passo) => {
     const botao = criar('button', { type: 'button' }, `${passo > 0 ? '+' : '−'}${Math.abs(passo)}`);
     botao.addEventListener('click', () => {
       numero.value = Math.max(1, (lerNumero(numero) || 0) + passo);

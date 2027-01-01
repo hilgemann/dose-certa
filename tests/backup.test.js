@@ -20,14 +20,14 @@ const criarDados = () => ({
     { id: 2, produtor_id: 5, nome_codigo: 'Cometa Teste' },
   ],
   alocacoes: [
-    { id: 1, canecao_id: 1, touro_id: 1, quantidade: 42 },
-    { id: 2, canecao_id: 2, touro_id: 2, quantidade: 0 },
+    { id: 1, canecao_id: 1, touro_id: 1, raque: 1, quantidade: 42 },
+    { id: 2, canecao_id: 2, touro_id: 2, raque: 1, quantidade: 0 },
   ],
   transacoes: [
-    { id: 1, tipo: 'entrada', data: '2026-01-10', touro_id: 1, canecao_id: 1, quantidade: 50 },
-    { id: 2, tipo: 'saida', data: '2026-02-03', touro_id: 1, canecao_id: 1, quantidade: 8, vacas: 7 },
-    { id: 3, tipo: 'entrada', data: '2026-01-10', touro_id: 2, canecao_id: 2, quantidade: 10 },
-    { id: 4, tipo: 'saida', data: '2026-02-05', touro_id: 2, canecao_id: 2, quantidade: 10 },
+    { id: 1, tipo: 'entrada', data: '2026-01-10', touro_id: 1, canecao_id: 1, raque: 1, quantidade: 50 },
+    { id: 2, tipo: 'saida', data: '2026-02-03', touro_id: 1, canecao_id: 1, raque: 1, quantidade: 8, vacas: 7 },
+    { id: 3, tipo: 'entrada', data: '2026-01-10', touro_id: 2, canecao_id: 2, raque: 1, quantidade: 10 },
+    { id: 4, tipo: 'saida', data: '2026-02-05', touro_id: 2, canecao_id: 2, raque: 1, quantidade: 10 },
   ],
 });
 
@@ -38,7 +38,7 @@ const AGORA = new Date('2026-03-15T12:30:00.000Z');
 
 /** Texto de um backup válido, depois de `alterar` mexer no conteúdo. */
 const backupCom = (alterar) => {
-  const backup = { schema_version: 1, gerado_em: '2026-03-15T12:30:00.000Z', dados: criarDados() };
+  const backup = { schema_version: 2, gerado_em: '2026-03-15T12:30:00.000Z', dados: criarDados() };
   alterar(backup);
   return JSON.stringify(backup);
 };
@@ -48,7 +48,7 @@ const DANIFICADO = 'Este backup está danificado e não pode ser restaurado. Det
 describe('gerarBackup', () => {
   test('traz versão, data/hora e todos os stores', () => {
     assert.deepEqual(JSON.parse(exportar.gerarBackup(criarDados(), AGORA)), {
-      schema_version: 1,
+      schema_version: 2,
       gerado_em: '2026-03-15T12:30:00.000Z',
       dados: criarDados(),
     });
@@ -77,6 +77,32 @@ describe('lerBackup', () => {
     assert.deepEqual(importar.lerBackup(exportar.gerarBackup(VAZIO, AGORA)).dados, VAZIO);
   });
 
+  test('converte o backup da versão 1, pondo tudo na raque 1', () => {
+    const texto = backupCom((b) => {
+      b.schema_version = 1;
+      for (const r of [...b.dados.alocacoes, ...b.dados.transacoes]) delete r.raque;
+    });
+    assert.deepEqual(importar.lerBackup(texto).dados, criarDados());
+  });
+
+  test('aceita perda, que conta como doses retiradas', () => {
+    const texto = backupCom((b) => {
+      b.dados.transacoes.push({
+        id: 5, tipo: 'perda', data: '2026-02-06', touro_id: 1, canecao_id: 1, raque: 1, quantidade: 2,
+      });
+      b.dados.alocacoes[0].quantidade = 40;
+    });
+    assert.equal(importar.lerBackup(texto).dados.transacoes.length, 5);
+  });
+
+  test('confere o saldo de cada raque separadamente', () => {
+    const texto = backupCom((b) => {
+      b.dados.alocacoes[0].quantidade = 40;
+      b.dados.alocacoes.push({ id: 3, canecao_id: 1, touro_id: 1, raque: 2, quantidade: 2 });
+    });
+    assert.throws(() => importar.lerBackup(texto), { name: 'ErroBackup', message: /não bate/ });
+  });
+
   const outroArquivo = 'Este arquivo não é um backup do DoseCerta.';
   const outraVersao = 'Este backup é de outra versão do DoseCerta. Atualize o app e tente de novo.';
   const casos = [
@@ -84,7 +110,7 @@ describe('lerBackup', () => {
     ['arquivo vazio', '', outroArquivo],
     ['JSON que não é objeto', 'null', outroArquivo],
     ['versão ausente', backupCom((b) => delete b.schema_version), outroArquivo],
-    ['versão desconhecida', backupCom((b) => { b.schema_version = 2; }), outraVersao],
+    ['versão desconhecida', backupCom((b) => { b.schema_version = 3; }), outraVersao],
     ['versão com tipo errado', backupCom((b) => { b.schema_version = '1'; }), outraVersao],
     ['data do arquivo ausente', backupCom((b) => delete b.gerado_em), `${DANIFICADO}data do arquivo.`],
     ['data do arquivo inválida', backupCom((b) => { b.gerado_em = 'ontem'; }), `${DANIFICADO}data do arquivo.`],
@@ -93,9 +119,9 @@ describe('lerBackup', () => {
     ['store que não é lista', backupCom((b) => { b.dados.transacoes = {}; }), `${DANIFICADO}falta a lista de lançamentos.`],
     ['registro que não é objeto', backupCom((b) => { b.dados.produtores[1] = null; }), `${DANIFICADO}produtores, registro 2.`],
     ['id repetido', backupCom((b) => { b.dados.produtores[1].id = 1; }), `${DANIFICADO}produtores, registro 2, id repetido.`],
-    ['saldo repetido para o mesmo canecão e touro',
-      backupCom((b) => { b.dados.alocacoes.push({ id: 3, canecao_id: 1, touro_id: 1, quantidade: 0 }); }),
-      `${DANIFICADO}saldos, registro 3, canecão e touro repetidos.`],
+    ['saldo repetido para o mesmo canecão, touro e raque',
+      backupCom((b) => { b.dados.alocacoes.push({ id: 3, canecao_id: 1, touro_id: 1, raque: 1, quantidade: 0 }); }),
+      `${DANIFICADO}saldos, registro 3, canecão, touro e raque repetidos.`],
     ['saldo diferente do histórico', backupCom((b) => { b.dados.alocacoes[0].quantidade = 43; }),
       `${DANIFICADO}o saldo de "Trovão Teste" não bate com o histórico.`],
     ['histórico com doses mas sem saldo', backupCom((b) => { b.dados.alocacoes.shift(); }),
@@ -126,6 +152,8 @@ describe('lerBackup', () => {
     ['touros', 'touros', 'nome_codigo', [undefined, 5, '']],
     ['alocacoes', 'saldos', 'canecao_id', [undefined, 99]],
     ['alocacoes', 'saldos', 'touro_id', [undefined, 99]],
+    ['alocacoes', 'saldos', 'raque', [undefined, 0, 1.5, '1']],
+    ['transacoes', 'lançamentos', 'raque', [undefined, 0, 1.5, '1']],
     ['alocacoes', 'saldos', 'quantidade', [undefined, -1, 1.5, '42']],
     ['transacoes', 'lançamentos', 'tipo', [undefined, 'ajuste']],
     ['transacoes', 'lançamentos', 'data', [undefined, '10/01/2026', '2026-02-30', 20260110]],

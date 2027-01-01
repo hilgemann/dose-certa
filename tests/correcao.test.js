@@ -17,25 +17,25 @@ const dados = () => ({
     { id: 12, produtor_id: 2, nome_codigo: 'Vento' },
   ],
   alocacoes: [
-    { id: 5, canecao_id: 1, touro_id: 10, quantidade: 42 },
-    { id: 6, canecao_id: 2, touro_id: 12, quantidade: 0 },
+    { id: 5, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 42 },
+    { id: 6, canecao_id: 2, touro_id: 12, raque: 1, quantidade: 0 },
   ],
   transacoes: [
-    { id: 1, tipo: 'entrada', data: '2026-01-10', touro_id: 10, canecao_id: 1, quantidade: 50 },
-    { id: 2, tipo: 'saida', data: '2026-02-03', touro_id: 10, canecao_id: 1, quantidade: 8, vacas: 7 },
+    { id: 1, tipo: 'entrada', data: '2026-01-10', touro_id: 10, canecao_id: 1, raque: 1, quantidade: 50 },
+    { id: 2, tipo: 'saida', data: '2026-02-03', touro_id: 10, canecao_id: 1, raque: 1, quantidade: 8, vacas: 7 },
   ],
 });
-const entrada = (campos) => ({ canecao_id: 1, touro_id: 10, quantidade: 50, data: '2026-01-10', ...campos });
-const saida = (campos) => ({ canecao_id: 1, touro_id: 10, quantidade: 8, data: '2026-02-03', ...campos });
+const entrada = (campos) => ({ canecao_id: 1, touro_id: 10, raque: 1, quantidade: 50, data: '2026-01-10', ...campos });
+const saida = (campos) => ({ canecao_id: 1, touro_id: 10, raque: 1, quantidade: 8, data: '2026-02-03', ...campos });
 const rejeita = (acao, message) => assert.throws(acao, { name: 'ErroEstoque', message });
 
 describe('corrigirLancamento', () => {
   test('quantidade menor numa entrada reduz o saldo', () => {
     assert.deepEqual(correcao.corrigirLancamento(1, entrada({ quantidade: 45 }), dados()), {
       gravar: {
-        alocacoes: [{ id: 5, canecao_id: 1, touro_id: 10, quantidade: 37 }],
+        alocacoes: [{ id: 5, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 37 }],
         transacoes: [
-          { id: 1, tipo: 'entrada', data: '2026-01-10', touro_id: 10, canecao_id: 1, quantidade: 45 },
+          { id: 1, tipo: 'entrada', data: '2026-01-10', touro_id: 10, canecao_id: 1, raque: 1, quantidade: 45 },
         ],
       },
     });
@@ -58,8 +58,8 @@ describe('corrigirLancamento', () => {
     semUso.alocacoes[0].quantidade = 50;
     const { gravar } = correcao.corrigirLancamento(1, entrada({ canecao_id: 2 }), semUso);
     assert.deepEqual(gravar.alocacoes, [
-      { id: 5, canecao_id: 1, touro_id: 10, quantidade: 0 },
-      { canecao_id: 2, touro_id: 10, quantidade: 50 },
+      { id: 5, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 0 },
+      { canecao_id: 2, touro_id: 10, raque: 1, quantidade: 50 },
     ]);
   });
 
@@ -89,10 +89,32 @@ describe('corrigirLancamento', () => {
   });
 });
 
+describe('raque e perda', () => {
+  test('mudar só a raque move as doses entre as duas', () => {
+    const base = dados();
+    base.transacoes.pop();
+    base.alocacoes[0].quantidade = 50;
+    assert.deepEqual(correcao.corrigirLancamento(1, entrada({ raque: 2 }), base).gravar.alocacoes, [
+      { id: 5, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 0 },
+      { canecao_id: 1, touro_id: 10, raque: 2, quantidade: 50 },
+    ]);
+  });
+
+  test('perda é corrigida como perda, e apagada devolve as doses', () => {
+    const base = dados();
+    base.transacoes[1] = { ...base.transacoes[1], tipo: 'perda' };
+    delete base.transacoes[1].vacas;
+    const { gravar } = correcao.corrigirLancamento(2, saida({ quantidade: 2 }), base);
+    assert.equal(gravar.transacoes[0].tipo, 'perda');
+    assert.equal(gravar.alocacoes[0].quantidade, 48);
+    assert.equal(correcao.apagarLancamento(2, base).gravar.alocacoes[0].quantidade, 50);
+  });
+});
+
 describe('apagarLancamento', () => {
   test('apagar uma saída devolve as doses', () => {
     assert.deepEqual(correcao.apagarLancamento(2, dados()), {
-      gravar: { alocacoes: [{ id: 5, canecao_id: 1, touro_id: 10, quantidade: 50 }] },
+      gravar: { alocacoes: [{ id: 5, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 50 }] },
       apagar: { transacoes: [2] },
     });
   });

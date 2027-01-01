@@ -10,6 +10,12 @@ import {
 } from './formulario.js';
 import { formatarData } from './linha-lancamento.js';
 
+const TEXTOS = {
+  entrada: { artigo: 'a', nome: 'entrada', doses: 'Doses compradas' },
+  saida: { artigo: 'o', nome: 'uso', doses: 'Doses usadas' },
+  perda: { artigo: 'a', nome: 'perda', doses: 'Doses perdidas' },
+};
+
 export async function telaCorrigirLancamento(db, id) {
   const dados = await listarTudo(db);
   const lancamento = dados.transacoes.find((t) => t.id === id);
@@ -19,12 +25,15 @@ export async function telaCorrigirLancamento(db, id) {
     return [voltar, criar('p', { className: 'aviso' }, 'Lançamento não encontrado.')];
   }
   const ehSaida = lancamento.tipo === 'saida';
+  const textos = TEXTOS[lancamento.tipo];
 
   const touro = lista(opcoesDeTouro(dados), lancamento.touro_id);
   touro.ariaLabel = 'Touro';
   touro.addEventListener('change', () => atualizar());
   const canecao = escolhaDeCanecao(dados, lancamento.canecao_id, () => atualizar());
-  const quantidade = stepper(() => atualizar(), lancamento.quantidade);
+  const quantidade = stepper(() => atualizar(), { inicial: lancamento.quantidade });
+  const raque = entradaDeNumero({ value: lancamento.raque });
+  raque.addEventListener('input', () => atualizar());
   const data = criar('input', { type: 'date', value: lancamento.data });
   data.addEventListener('input', () => atualizar());
   const vacas = entradaDeNumero({ placeholder: 'Opcional', value: lancamento.vacas ?? '' });
@@ -33,6 +42,7 @@ export async function telaCorrigirLancamento(db, id) {
   const campos = () => ({
     canecao_id: canecao.valor(),
     touro_id: Number(touro.value),
+    raque: lerNumero(raque),
     quantidade: quantidade.valor(),
     data: data.value,
     ...(ehSaida && { vacas: lerNumero(vacas) }),
@@ -50,7 +60,8 @@ export async function telaCorrigirLancamento(db, id) {
     },
     grupo('Touro', touro),
     grupo('Canecão', ...canecao.elementos),
-    grupo(ehSaida ? 'Doses usadas' : 'Doses compradas', quantidade.elemento),
+    campo('Número da raque', raque),
+    grupo(textos.doses, quantidade.elemento),
     preview,
     campo('Data', data),
     ...(ehSaida ? [campo('Vacas inseminadas', vacas)] : []),
@@ -60,7 +71,7 @@ export async function telaCorrigirLancamento(db, id) {
     try {
       const { gravar } = corrigirLancamento(id, { ...campos(), vacas: undefined }, dados);
       const { quantidade: saldo } = gravar.alocacoes.at(-1);
-      preview.textContent = `Com a correção, ficam ${contar(saldo, 'dose', 'doses')} neste canecão.`;
+      preview.textContent = `Com a correção, ficam ${contar(saldo, 'dose', 'doses')} nesta raque.`;
       preview.classList.remove('preview-erro');
       botao.disabled = false;
     } catch (erro) {
@@ -74,11 +85,11 @@ export async function telaCorrigirLancamento(db, id) {
   return [
     voltar,
     criar('header', { className: 'topo ficha-topo' },
-      criar('h1', {}, ehSaida ? 'Corrigir uso' : 'Corrigir entrada')),
+      criar('h1', {}, `Corrigir ${textos.nome}`)),
     elemento,
     areaDeApagar({
       texto: 'Apagar lançamento',
-      pergunta: `Apagar ${ehSaida ? 'o uso' : 'a entrada'} de `
+      pergunta: `Apagar ${textos.artigo} ${textos.nome} de `
         + `${contar(lancamento.quantidade, 'dose', 'doses')} em ${formatarData(lancamento.data)}? `
         + 'O saldo será refeito. Não dá para desfazer.',
       aoApagar: async () => {

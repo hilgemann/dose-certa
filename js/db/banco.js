@@ -1,19 +1,26 @@
 // Wrapper pequeno do IndexedDB. Aqui só se persiste: as regras ficam em js/core/.
 
+import { acrescentarRaque } from '../core/migracao.js';
+
 const NOME = 'dose-certa';
-const VERSAO = 1;
+/** 2: raque nas alocações e transações. Ver js/core/migracao.js. */
+const VERSAO = 2;
 
 const STORES_DE_CADASTRO = ['botijoes', 'canecoes', 'produtores', 'touros'];
 
 export const STORES = [...STORES_DE_CADASTRO, 'alocacoes', 'transacoes'];
 
-/** Índice único: garante no máximo uma alocação por canecão + touro. */
-export const INDICE_CANECAO_TOURO = 'canecao_touro';
+/** Índice único: garante no máximo uma alocação por canecão + touro + raque. */
+export const INDICE_RAQUE = 'canecao_touro_raque';
 
 export function abrirBanco(nome = NOME) {
   return new Promise((resolve, reject) => {
     const pedido = indexedDB.open(nome, VERSAO);
-    pedido.onupgradeneeded = () => criarStores(pedido.result);
+    // Se algo falhar aqui, o navegador desfaz tudo e o banco continua como era.
+    pedido.onupgradeneeded = ({ oldVersion }) => {
+      if (oldVersion < 1) criarStores(pedido.result);
+      else converterDaVersao1(pedido.transaction);
+    };
     pedido.onerror = () => reject(pedido.error);
     pedido.onsuccess = () => {
       const db = pedido.result;
@@ -28,8 +35,26 @@ function criarStores(db) {
   for (const store of STORES) {
     const criado = db.createObjectStore(store, { keyPath: 'id', autoIncrement: true });
     if (store === 'alocacoes') {
-      criado.createIndex(INDICE_CANECAO_TOURO, ['canecao_id', 'touro_id'], { unique: true });
+      criarIndiceDeRaque(criado);
     }
+  }
+}
+
+function criarIndiceDeRaque(alocacoes) {
+  alocacoes.createIndex(INDICE_RAQUE, ['canecao_id', 'touro_id', 'raque'], { unique: true });
+}
+
+function converterDaVersao1(tx) {
+  tx.objectStore('alocacoes').deleteIndex('canecao_touro');
+  criarIndiceDeRaque(tx.objectStore('alocacoes'));
+  for (const nome of ['alocacoes', 'transacoes']) {
+    const leitura = tx.objectStore(nome).openCursor();
+    leitura.onsuccess = () => {
+      const cursor = leitura.result;
+      if (!cursor) return;
+      cursor.update(acrescentarRaque(cursor.value));
+      cursor.continue();
+    };
   }
 }
 

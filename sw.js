@@ -28,6 +28,7 @@ const ARQUIVOS = [
   './js/core/estoque.js',
   './js/core/historico.js',
   './js/core/mapa.js',
+  './js/core/migracao.js',
   './js/core/textos.js',
   './js/db/alteracoes.js',
   './js/db/banco.js',

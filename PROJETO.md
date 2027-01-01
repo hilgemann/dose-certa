@@ -64,7 +64,9 @@ Não trocar nenhuma dessas escolhas sem atualizar este documento primeiro.
 
 ## 5. Modelo de dados
 
-Hierarquia física: `Botijão → Canecão → Alocação (Touro + Quantidade)`. O produtor é dono do touro.
+Hierarquia física: `Botijão → Canecão → Raque (Touro + Quantidade)`. O produtor é dono do touro.
+
+A raque leva o nome ou código do touro. Um touro pode ter várias raques no mesmo canecão, então elas são numeradas **por touro e canecão** (Raque 1, Raque 2...). Cada raque com doses é uma alocação. Um número volta a ser usado quando a raque esvazia. A partida, impressa na palheta, não é registrada.
 
 Cada item abaixo é um *object store* do IndexedDB. Todos têm `id` numérico autoincrementado.
 
@@ -101,26 +103,33 @@ Cada item abaixo é um *object store* do IndexedDB. Todos têm `id` numérico au
 |---|---|---|
 | canecao_id | número | |
 | touro_id | número | |
+| raque | número | 1, 2, 3... por touro e canecão |
 | quantidade | número | nunca negativa |
 
 ### `transacoes` (histórico: "o que aconteceu")
 | Campo | Tipo | Observação |
 |---|---|---|
-| tipo | texto | `"entrada"` ou `"saida"` |
+| tipo | texto | `"entrada"`, `"saida"` (uso) ou `"perda"` (palheta quebrada ou perdida) |
 | data | texto | ISO `AAAA-MM-DD` |
 | touro_id | número | |
-| canecao_id | número | obrigatório em entrada; em saída, de onde saiu |
+| canecao_id | número | obrigatório em entrada; em saída e perda, de onde saiu |
+| raque | número | idem |
 | quantidade | número | sempre positiva; o sinal vem do `tipo` |
 | vacas | número, opcional | nº de vacas inseminadas, se ele quiser anotar |
 
 ### Regras de negócio (inegociáveis)
-1. **Saldo e histórico nunca podem divergir.** Toda `saida` reduz a `alocacao` e grava a `transacao` **na mesma transação do IndexedDB**. Se um dos dois falhar, nenhum é gravado.
-2. **Toda `entrada`** cria a `alocacao` (se não existir para aquele canecão + touro) ou soma nela.
-3. **Saída maior que o saldo é rejeitada**, com mensagem clara. O saldo nunca fica negativo.
+1. **Saldo e histórico nunca podem divergir.** Toda `saida` ou `perda` reduz a `alocacao` e grava a `transacao` **na mesma transação do IndexedDB**. Se um dos dois falhar, nenhum é gravado.
+2. **Toda `entrada`** cria a `alocacao` (se não existir para aquele canecão + touro + raque) ou soma nela.
+3. **Saída ou perda maior que o saldo é rejeitada**, com mensagem clara. O saldo nunca fica negativo.
 4. **Total de um produtor** = soma de todas as alocações dos touros dele.
 5. **Espaço livre de um canecão** = (capacidade do botijão ÷ 6) − doses alocadas nele. É uma estimativa, e a tela deve dizer isso.
-6. **Corrigir ou apagar um lançamento** desfaz o efeito antigo no saldo e aplica o novo, na mesma transação do IndexedDB. É recusado se algum saldo ficar negativo. O tipo (entrada ou saída) não muda: nesse caso, apagar e lançar de novo.
+6. **Corrigir ou apagar um lançamento** desfaz o efeito antigo no saldo e aplica o novo, na mesma transação do IndexedDB. É recusado se algum saldo ficar negativo. O tipo (entrada, saída ou perda) não muda: nesse caso, apagar e lançar de novo.
 7. **Apagar um cadastro** (produtor, touro ou botijão) só é permitido se não houver nenhum lançamento ligado a ele.
+8. **Perda** tira doses do saldo como uma saída, mas aparece separada no histórico e não tem vacas.
+
+### Versões do formato
+- **1:** sem raque e sem perda.
+- **2:** com raque e perda. O banco e os backups da versão 1 são convertidos sozinhos, com tudo na raque 1.
 
 ---
 
@@ -129,11 +138,11 @@ Cada item abaixo é um *object store* do IndexedDB. Todos têm `id` numérico au
 Protótipo visual de referência: `prototipo_app_semen.html` (se estiver na pasta do projeto). Seguir o fluxo e o visual dele.
 
 1. **Buscar produtor.** Campo de busca por nome. Lista com nome, cor do canecão, total de doses e nº de touros. Tocar abre a ficha.
-2. **Ficha do produtor.** Nome, contato, total. Lista de touros com localização (botijão/canecão) e saldo. Botões "Lançar uso" e "Lançar entrada".
-3. **Lançar uso (saída).** Produtor e touro pré-selecionados. Stepper grande de quantidade. Data (padrão: hoje). Preview do saldo depois do lançamento. Confirmar grava e volta para a ficha.
+2. **Ficha do produtor.** Nome, contato, total. Lista de touros com localização (botijão/canecão/raque) e saldo. Botões "Lançar uso" e "Lançar entrada".
+3. **Lançar uso (saída).** Produtor e touro pré-selecionados. Stepper grande de quantidade. Data (padrão: hoje). Preview do saldo depois do lançamento. Confirmar grava e volta para a ficha. A mesma tela lança perda, trocando a opção no topo.
 4. **Mapa dos botijões.** Seletor de botijão e grade de canecões coloridos com ocupação. Tocar mostra o conteúdo ou o espaço livre estimado.
-5. **Lançar entrada (compra).** Mesma lógica da tela 3, pedindo também em qual canecão guardar. Abre pela ficha (produtor pré-selecionado) ou pela tela inicial. Permite criar produtor e touro novos ali mesmo; o cadastro novo e a entrada são gravados **na mesma transação**.
-6. **Histórico por data** (versão simples). Escolher um dia e ver os lançamentos (usos e entradas): touro, produtor, doses e vacas. Tocar num lançamento abre a correção (tela 9). Entra depois das telas 1 a 5.
+5. **Lançar entrada (compra).** Mesma lógica da tela 3, pedindo também em qual canecão e raque guardar. Permite lançar de uma vez várias raques novas com a mesma quantidade. Abre pela ficha (produtor pré-selecionado) ou pela tela inicial. Permite criar produtor e touro novos ali mesmo; o cadastro novo e a entrada são gravados **na mesma transação**.
+6. **Histórico por data** (versão simples). Escolher um dia e ver os lançamentos (usos, perdas e entradas): touro, produtor, doses e vacas. Tocar num lançamento abre a correção (tela 9). Entra depois das telas 1 a 5.
 7. **Backup** (seção 7), acessível por um ícone fixo.
 8. **Cadastrar botijão.** Apelido, litragem, capacidade em doses, tipo e dono. Cria junto os 6 canecões, com a cor de cada um. Acessível pelo mapa. A mesma tela edita um botijão existente.
 9. **Corrigir lançamento.** Muda touro, canecão, quantidade, data e vacas, ou apaga, com confirmação. Aberta pelo histórico ou pela lista de lançamentos da ficha.
@@ -161,7 +170,7 @@ Os dados só existem neste iPhone. Perder o aparelho ou limpar o app significa p
 - Deve ser disparado por um toque do usuário (exigência do iOS).
 
 ### Exportar planilha de estoque (CSV)
-- Uma linha por alocação: produtor, touro, botijão, canecão, saldo.
+- Uma linha por alocação: produtor, touro, botijão, canecão, raque, saldo.
 - UTF-8 com BOM e separador `;`, para abrir certo no Numbers e no Excel em português.
 - Serve para ler, imprimir e mandar a um produtor. **Não** serve para restaurar.
 
@@ -225,6 +234,8 @@ Nenhum código de regra de negócio entra sem teste escrito antes. Em sessão de
 - Saída reduz o saldo e gera o histórico, juntos.
 - Saída acima do saldo é rejeitada e não altera nada.
 - Entrada cria ou soma a alocação correta.
+- Perda reduz o saldo como a saída. Numeração das raques novas.
+- Conversão de dados da versão 1 para a 2.
 - Total do produtor, saldo por touro, espaço livre do canecão.
 - Busca de produtor (acentos e maiúsculas/minúsculas, ex.: "sitio" encontra "Sítio").
 - Corrigir e apagar lançamento: saldo e histórico continuam iguais, e saldo negativo é recusado.
@@ -316,6 +327,8 @@ Código e nomes técnicos em português, de forma consistente com o domínio (`p
 
 - Nuvem e sincronização, para uso em mais de um aparelho.
 - Leitor de código de barras/QR nas palhetas.
+- Registrar a partida (lote) impressa na palheta.
+- Transferir doses entre canecões ou raques num lançamento próprio.
 - Relatórios avançados e PDF.
 - Cadastro mais completo de botijões (nível de nitrogênio, alertas de reabastecimento).
 - Virar produto para outros inseminadores.

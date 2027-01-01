@@ -25,13 +25,13 @@ const dados = {
     { id: 11, produtor_id: 2, nome_codigo: 'Touro A' },
   ],
   alocacoes: [
-    { id: 1, canecao_id: 1, touro_id: 10, quantidade: 50 },
-    { id: 2, canecao_id: 1, touro_id: 11, quantidade: 30 },
-    { id: 3, canecao_id: 2, touro_id: 10, quantidade: 0 },
-    { id: 4, canecao_id: 3, touro_id: 10, quantidade: 200 },
-    { id: 5, canecao_id: 7, touro_id: 10, quantidade: 100 },
-    { id: 6, canecao_id: 8, touro_id: 11, quantidade: 167 },
-    { id: 7, canecao_id: 9, touro_id: 11, quantidade: 166 },
+    { id: 1, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 50 },
+    { id: 2, canecao_id: 1, touro_id: 11, raque: 1, quantidade: 30 },
+    { id: 3, canecao_id: 2, touro_id: 10, raque: 1, quantidade: 0 },
+    { id: 4, canecao_id: 3, touro_id: 10, raque: 1, quantidade: 200 },
+    { id: 5, canecao_id: 7, touro_id: 10, raque: 1, quantidade: 100 },
+    { id: 6, canecao_id: 8, touro_id: 11, raque: 1, quantidade: 167 },
+    { id: 7, canecao_id: 9, touro_id: 11, raque: 1, quantidade: 166 },
   ],
   transacoes: [],
 };
@@ -63,8 +63,8 @@ describe('mapearBotijoes', () => {
       espaco_livre: 120,
       passou_da_estimativa: false,
       conteudo: [
-        { touro: 'Touro A', produtor: 'Água Dois', quantidade: 30 },
-        { touro: 'Touro B', produtor: 'Sítio Um', quantidade: 50 },
+        { touro: 'Touro A', produtor: 'Água Dois', raque: 1, quantidade: 30 },
+        { touro: 'Touro B', produtor: 'Sítio Um', raque: 1, quantidade: 50 },
       ],
     });
   });

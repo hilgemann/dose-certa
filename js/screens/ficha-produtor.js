@@ -23,7 +23,7 @@ export async function telaFichaProdutor(db, produtorId) {
       : criar('p', { className: 'aviso' }, 'Nenhum touro cadastrado.'),
     criar('div', { className: 'acoes' },
       ...(ficha.total > 0
-        ? [criar('a', { className: 'botao principal', href: `#/produtor/${ficha.id}/uso` }, 'Lançar uso')]
+        ? [criar('a', { className: 'botao principal', href: `#/produtor/${ficha.id}/uso` }, 'Lançar uso ou perda')]
         : []),
       criar('a', { className: 'botao', href: `#/produtor/${ficha.id}/entrada` }, 'Lançar entrada'),
       criar('a', { className: 'botao', href: `#/produtor/${ficha.id}/editar` }, 'Editar cadastro')),
@@ -50,9 +50,9 @@ function cartaoDoTouro({ nome_codigo, saldo, locais }) {
       : criar('p', { className: 'detalhe' }, 'Sem doses em estoque'));
 }
 
-function linhaDoLocal({ botijao, numero, cor, quantidade }) {
+function linhaDoLocal({ botijao, numero, cor, raque, quantidade }) {
   return criar('li', {},
     marcaDeCor(cor),
-    criar('span', { className: 'linha-texto' }, `${botijao} · Canecão ${numero}`),
+    criar('span', { className: 'linha-texto' }, `${botijao} · Canecão ${numero} · Raque ${raque}`),
     criar('strong', {}, formatar(quantidade)));
 }

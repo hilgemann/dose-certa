@@ -23,10 +23,10 @@ const dados = {
     { id: 12, produtor_id: 2, nome_codigo: 'Touro C' },
   ],
   alocacoes: [
-    { id: 1, canecao_id: 7, touro_id: 10, quantidade: 20 },
-    { id: 2, canecao_id: 1, touro_id: 10, quantidade: 5 },
-    { id: 3, canecao_id: 2, touro_id: 11, quantidade: 7 },
-    { id: 4, canecao_id: 2, touro_id: 12, quantidade: 0 },
+    { id: 1, canecao_id: 7, touro_id: 10, raque: 1, quantidade: 20 },
+    { id: 2, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 5 },
+    { id: 3, canecao_id: 2, touro_id: 11, raque: 1, quantidade: 7 },
+    { id: 4, canecao_id: 2, touro_id: 12, raque: 1, quantidade: 0 },
   ],
 };
 
@@ -77,15 +77,15 @@ describe('detalharProdutor', () => {
           id: 11,
           nome_codigo: 'Touro A',
           saldo: 7,
-          locais: [{ canecao_id: 2, botijao: 'BOT-01', numero: 2, cor: 'azul', quantidade: 7 }],
+          locais: [{ canecao_id: 2, botijao: 'BOT-01', numero: 2, cor: 'azul', raque: 1, quantidade: 7 }],
         },
         {
           id: 10,
           nome_codigo: 'Touro B',
           saldo: 25,
           locais: [
-            { canecao_id: 1, botijao: 'BOT-01', numero: 1, cor: 'vermelho', quantidade: 5 },
-            { canecao_id: 7, botijao: 'BOT-02', numero: 1, cor: 'vermelho', quantidade: 20 },
+            { canecao_id: 1, botijao: 'BOT-01', numero: 1, cor: 'vermelho', raque: 1, quantidade: 5 },
+            { canecao_id: 7, botijao: 'BOT-02', numero: 1, cor: 'vermelho', raque: 1, quantidade: 20 },
           ],
         },
       ],

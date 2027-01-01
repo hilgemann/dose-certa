@@ -3,17 +3,19 @@
 import { dataLocalIso } from '../core/datas.js';
 
 const BOM = '\uFEFF'; // sem ele o Excel erra os acentos
-const COLUNAS = ['produtor', 'touro', 'botijão', 'canecão', 'saldo'];
+const COLUNAS = ['produtor', 'touro', 'botijão', 'canecão', 'raque', 'saldo'];
 
 /** Uma linha por alocação, por produtor, touro e local. */
 export function gerarCsv({ botijoes, canecoes, produtores, touros, alocacoes }) {
   const linhas = alocacoes
-    .map(({ canecao_id, touro_id, quantidade }) => {
+    .map(({ canecao_id, touro_id, raque, quantidade }) => {
       const touro = touros.find((t) => t.id === touro_id);
       const produtor = produtores.find((p) => p.id === touro.produtor_id);
       const canecao = canecoes.find((c) => c.id === canecao_id);
       const botijao = botijoes.find((b) => b.id === canecao.botijao_id);
-      return [produtor.nome, touro.nome_codigo, botijao.apelido, canecao.numero, quantidade];
+      return [
+        produtor.nome, touro.nome_codigo, botijao.apelido, canecao.numero, raque, quantidade,
+      ];
     })
     .sort(compararLinhas);
   return BOM + [COLUNAS, ...linhas].map((linha) => `${linha.map(celula).join(';')}\r\n`).join('');

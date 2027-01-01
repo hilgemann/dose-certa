@@ -9,10 +9,10 @@ const dados = {
     { id: 11, produtor_id: 2, nome_codigo: 'Touro B' },
   ],
   transacoes: [
-    { id: 1, tipo: 'entrada', data: '2026-02-03', touro_id: 10, canecao_id: 1, quantidade: 50 },
-    { id: 2, tipo: 'saida', data: '2026-02-03', touro_id: 10, canecao_id: 1, quantidade: 8, vacas: 7 },
-    { id: 3, tipo: 'saida', data: '2026-02-04', touro_id: 10, canecao_id: 1, quantidade: 1 },
-    { id: 4, tipo: 'saida', data: '2026-02-03', touro_id: 11, canecao_id: 1, quantidade: 5 },
+    { id: 1, tipo: 'entrada', data: '2026-02-03', touro_id: 10, canecao_id: 1, raque: 1, quantidade: 50 },
+    { id: 2, tipo: 'saida', data: '2026-02-03', touro_id: 10, canecao_id: 1, raque: 1, quantidade: 8, vacas: 7 },
+    { id: 3, tipo: 'saida', data: '2026-02-04', touro_id: 10, canecao_id: 1, raque: 1, quantidade: 1 },
+    { id: 4, tipo: 'saida', data: '2026-02-03', touro_id: 11, canecao_id: 1, raque: 1, quantidade: 5 },
   ],
 };
 

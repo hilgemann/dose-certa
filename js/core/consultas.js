@@ -41,12 +41,12 @@ export function detalharProdutor(produtorId, dados) {
   };
 }
 
-/** Onde há doses destes touros, na ordem física: botijão, depois canecão. */
+/** Onde há doses destes touros, na ordem física: botijão, canecão, raque. */
 function localizar(touros, { botijoes, canecoes, alocacoes }) {
   const ids = new Set(touros.map((t) => t.id));
   return alocacoes
     .filter((a) => ids.has(a.touro_id) && a.quantidade > 0)
-    .map(({ canecao_id, quantidade }) => {
+    .map(({ canecao_id, raque, quantidade }) => {
       const canecao = canecoes.find((c) => c.id === canecao_id);
       const botijao = botijoes.find((b) => b.id === canecao.botijao_id);
       return {
@@ -54,8 +54,10 @@ function localizar(touros, { botijoes, canecoes, alocacoes }) {
         botijao: botijao.apelido,
         numero: canecao.numero,
         cor: canecao.cor,
+        raque,
         quantidade,
       };
     })
-    .sort((a, b) => compararTextos(a.botijao, b.botijao) || a.numero - b.numero);
+    .sort((a, b) =>
+      compararTextos(a.botijao, b.botijao) || a.numero - b.numero || a.raque - b.raque);
 }

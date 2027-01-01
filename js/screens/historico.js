@@ -19,11 +19,14 @@ export async function telaHistorico(db, dataIso) {
 
   const atualizar = () => {
     const lancamentos = ehDataIso(dia.value) ? listarLancamentosDoDia(dia.value, dados) : [];
-    const usadas = lancamentos
-      .filter((l) => l.tipo === 'saida')
+    const somar = (tipo) => lancamentos
+      .filter((l) => l.tipo === tipo)
       .reduce((total, l) => total + l.quantidade, 0);
+    const perdidas = somar('perda');
     resumo.textContent = lancamentos.length > 0
-      ? `Total do dia: ${contar(usadas, 'dose usada', 'doses usadas')}. Toque num lançamento para corrigir.`
+      ? `Total do dia: ${contar(somar('saida'), 'dose usada', 'doses usadas')}`
+        + `${perdidas > 0 ? ` e ${contar(perdidas, 'perdida', 'perdidas')}` : ''}. `
+        + 'Toque num lançamento para corrigir.'
       : 'Nenhum lançamento neste dia.';
     lista.replaceChildren(...lancamentos.map((l) => linhaDoLancamento(l, l.produtor)));
   };
