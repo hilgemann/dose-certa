@@ -76,10 +76,13 @@ function animarEntrada() {
   const sentido = { avancar: 1, voltar: -1 }[direcao];
   direcao = undefined;
   if (!sentido || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  raiz.animate(
-    [{ transform: `translateX(${sentido * 48}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
-    { duration: 260, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
-  );
+  // O topo verde fica parado: só o conteúdo desliza.
+  for (const parte of raiz.querySelectorAll(':scope > :not(.barra, .topo, .busca-fixa)')) {
+    parte.animate(
+      [{ transform: `translateX(${sentido * 48}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+      { duration: 260, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    );
+  }
 }
 
 /** Mostra o título pequeno na barra quando o grande rola para fora da tela. */

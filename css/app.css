@@ -1,22 +1,25 @@
-/* Aparência de app de iPhone, para uso sob sol forte e com luva: fundo preto,
-   contraste alto, alvos grandes. */
+/* Aparência de app de iPhone, para uso sob sol forte e com luva: fundo claro,
+   topo verde, contraste alto, alvos grandes. */
 
 :root {
-  color-scheme: dark;
-  --fundo: #000000;
-  --cartao: #1c1c1e;
-  --elevado: #2c2c2e;
-  --tocado: #3a3a3c;
-  --divisoria: rgb(255 255 255 / 16%);
-  --texto: #ffffff;
-  --texto-suave: #b8b8bf;
-  --destaque: #ffd60a;
-  --sobre-destaque: #1a1500;
-  --destaque-fraco: rgb(255 214 10 / 15%);
-  --perigo: #ff6961;
-  --perigo-fundo: #b3141a;
-  --sucesso: #30d158;
-  --vidro: rgb(22 22 24 / 82%);
+  color-scheme: light;
+  --fundo: #f2f2f7;
+  --cartao: #ffffff;
+  --tocado: #e2e2e8;
+  --divisoria: rgb(60 60 67 / 22%);
+  --texto: #111113;
+  --texto-suave: #55555d;
+  --marca: #0a5c36; /* topo */
+  --sobre-marca: #ffffff;
+  --sobre-marca-suave: #cfe6d9;
+  --destaque: #0b6b3f;
+  --destaque-tocado: #084d2d;
+  --destaque-fraco: #e1f0e7;
+  --alerta: #6b4700;
+  --alerta-fundo: #ffeec2;
+  --perigo: #b3141a;
+  --perigo-fundo: #fde7e7;
+  --vidro: rgb(255 255 255 / 88%);
   --raio: 14px;
   --margem: 16px;
   --altura-abas: 64px;
@@ -25,8 +28,8 @@
 
 @media (prefers-contrast: more) {
   :root {
-    --divisoria: rgb(255 255 255 / 45%);
-    --texto-suave: #e0e0e5;
+    --divisoria: rgb(60 60 67 / 60%);
+    --texto-suave: #333338;
   }
 }
 
@@ -56,7 +59,7 @@ body::before {
   inset: 0 0 auto;
   z-index: 3;
   height: env(safe-area-inset-top);
-  background: var(--fundo);
+  background: var(--marca);
   content: '';
 }
 
@@ -110,7 +113,10 @@ h1 {
 }
 
 .topo {
-  padding: 20px 0 16px;
+  margin: 0 calc(-1 * var(--margem)) 20px;
+  padding: 16px var(--margem) 20px;
+  background: var(--marca);
+  color: var(--sobre-marca);
 }
 
 .barra + .topo {
@@ -118,8 +124,13 @@ h1 {
 }
 
 .contato {
-  margin-top: 4px;
   color: var(--texto-suave);
+  font-size: 17px;
+}
+
+.topo .contato {
+  margin-top: 4px;
+  color: var(--sobre-marca-suave);
 }
 
 .barra {
@@ -130,29 +141,8 @@ h1 {
   grid-template-columns: 1fr minmax(0, auto) 1fr;
   align-items: center;
   margin: 0 calc(-1 * var(--margem));
-  border-bottom: 1px solid transparent;
-  transition: border-color 200ms ease-out;
-}
-
-/* O vidro fica num pseudoelemento para poder aparecer aos poucos. */
-.barra::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--vidro);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  opacity: 0;
-  content: '';
-  transition: opacity 200ms ease-out;
-}
-
-.barra.rolou {
-  border-color: var(--divisoria);
-}
-
-.barra.rolou::before {
-  opacity: 1;
+  background: var(--marca);
+  color: var(--sobre-marca);
 }
 
 .voltar,
@@ -160,7 +150,7 @@ h1 {
   display: inline-flex;
   align-items: center;
   min-height: 56px;
-  color: var(--destaque);
+  color: var(--sobre-marca);
   font-size: 19px;
 }
 
@@ -208,13 +198,19 @@ h1 {
 
 /* Busca */
 
+.topo:has(+ .busca-fixa) {
+  margin-bottom: 0;
+  padding-bottom: 16px;
+}
+
 .busca-fixa {
   position: sticky;
   top: env(safe-area-inset-top);
   z-index: 2;
   margin: 0 calc(-1 * var(--margem));
-  padding: 4px var(--margem) 14px;
-  background: var(--fundo);
+  margin-bottom: 20px;
+  padding: 0 var(--margem) 16px;
+  background: var(--marca);
 }
 
 .busca {
@@ -225,9 +221,9 @@ h1 {
   border: 0;
   border-radius: var(--raio);
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8b8bf' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355555d' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E")
     12px center / 26px no-repeat
-    var(--elevado);
+    var(--cartao);
   color: var(--texto);
   font: inherit;
   font-size: 20px;
@@ -316,7 +312,7 @@ a.cartao::after,
 
 .nome {
   display: block;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 600;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -342,8 +338,8 @@ a.cartao::after,
 
 .doses strong {
   display: block;
-  color: var(--destaque);
-  font-size: 34px;
+  color: var(--texto);
+  font-size: 28px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -360,18 +356,99 @@ a.cartao::after,
   display: none;
 }
 
+/* Topo da tela inicial */
+
+.resumo {
+  margin-top: 14px;
+}
+
+.titulo-de-lista {
+  margin: 0 16px 8px;
+  color: var(--texto-suave);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.iniciais {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--destaque-fraco);
+  color: var(--destaque);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Lista vazia e confirmações: desenho, o que houve e o que fazer */
+
+.vazio {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 12px 16px;
+  text-align: center;
+}
+
+.vazio-icone {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--destaque-fraco);
+  color: var(--destaque);
+}
+
+.vazio-icone svg {
+  width: 46px;
+  height: 46px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vazio h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.vazio p {
+  max-width: 30ch;
+  color: var(--texto-suave);
+}
+
+.vazio .botao {
+  width: 100%;
+  margin-top: 20px;
+}
+
 /* Ficha */
 
-.ficha-topo .doses {
+.ficha-topo .doses,
+.resumo .doses {
   display: flex;
+  color: inherit;
   align-items: baseline;
   gap: 10px;
   margin-top: 12px;
   font-size: 22px;
 }
 
-.ficha-topo .doses strong {
-  font-size: 68px;
+.resumo .doses {
+  margin: 0;
+}
+
+.ficha-topo .doses strong,
+.resumo .doses strong {
+  color: inherit;
+  font-size: 60px;
 }
 
 .locais {
@@ -413,7 +490,7 @@ button,
   padding: 8px 16px;
   border: 0;
   border-radius: 16px;
-  background: var(--elevado);
+  background: var(--cartao);
   color: var(--destaque);
   font: inherit;
   font-size: 20px;
@@ -432,14 +509,13 @@ button:active,
 .principal,
 button.principal {
   background: var(--destaque);
-  color: var(--sobre-destaque);
+  color: var(--sobre-marca);
   font-weight: 700;
 }
 
 .principal:active,
 button.principal:active {
-  background: var(--destaque);
-  opacity: 0.7;
+  background: var(--destaque-tocado);
 }
 
 button:disabled {
@@ -452,7 +528,7 @@ button:disabled {
 }
 
 button.perigo {
-  background: var(--perigo-fundo);
+  background: var(--perigo);
   color: #ffffff;
 }
 
@@ -474,9 +550,9 @@ fieldset {
 
 legend,
 .campo > span {
-  padding: 0 4px;
+  padding: 0 16px;
   color: var(--texto-suave);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -485,8 +561,45 @@ legend {
 }
 
 .campo {
-  display: grid;
-  gap: 8px;
+  position: relative;
+  display: block;
+  border-top: 1px solid var(--divisoria);
+}
+
+.campo > span {
+  position: absolute;
+  top: 11px;
+  left: 0;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.campo:focus-within > span {
+  color: var(--destaque);
+}
+
+.bloco {
+  overflow: hidden;
+  border-radius: var(--raio);
+  background: var(--cartao);
+}
+
+/* Esconde a linha fina de cima do primeiro campo visível. */
+.bloco > :first-child {
+  margin-top: -1px;
+}
+
+form .campo > input:not([type='radio']),
+form .campo > select {
+  min-height: 72px;
+  padding-top: 28px;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.campo > :focus-visible {
+  outline-offset: -3px;
 }
 
 form input:not([type='radio']),
@@ -495,7 +608,7 @@ form select {
   min-width: 0;
   min-height: 56px;
   padding: 0 16px;
-  border: 1px solid var(--divisoria);
+  border: 0;
   border-radius: var(--raio);
   background-color: var(--cartao);
   color: var(--texto);
@@ -507,7 +620,7 @@ form select {
 
 form select {
   padding-right: 42px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 22' fill='none' stroke='%23ffd60a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8l5-5 5 5M2 14l5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 22' fill='none' stroke='%230b6b3f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8l5-5 5 5M2 14l5 5 5-5'/%3E%3C/svg%3E");
   background-position: right 16px center;
   background-size: 12px;
   background-repeat: no-repeat;
@@ -598,7 +711,7 @@ fieldset > .opcao::after,
 
 fieldset > .opcao:has(:checked),
 .campos > .opcao:has(:checked) {
-  background: var(--elevado);
+  background: var(--destaque-fraco);
 }
 
 fieldset > .opcao:has(:checked)::after,
@@ -630,7 +743,7 @@ fieldset > .opcao:has(:checked)::after,
   gap: 4px;
   padding: 4px;
   border-radius: 16px;
-  background: var(--elevado);
+  background: var(--tocado);
 }
 
 .duas-colunas .opcao {
@@ -646,8 +759,9 @@ fieldset > .opcao:has(:checked)::after,
 }
 
 .duas-colunas .opcao:has(:checked) {
-  background: #6c6c70;
-  color: var(--texto);
+  background: var(--cartao);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 16%);
+  color: var(--destaque);
   font-weight: 700;
 }
 
@@ -663,6 +777,7 @@ fieldset > .opcao:has(:checked)::after,
 .grade-canecoes .opcao {
   justify-content: center;
   min-height: 64px;
+  background: var(--fundo);
   padding: 8px;
   border-radius: var(--raio);
   font-size: 24px;
@@ -670,8 +785,8 @@ fieldset > .opcao:has(:checked)::after,
 }
 
 .grade-canecoes .opcao:has(:checked) {
-  background: var(--tocado);
-  box-shadow: inset 0 0 0 4px var(--destaque);
+  background: var(--destaque-fraco);
+  box-shadow: inset 0 0 0 3px var(--destaque);
 }
 
 fieldset:has(> .linha-cor) {
@@ -738,13 +853,13 @@ form input.stepper-numero:not([type='radio']) {
 .stepper-botoes button {
   min-height: 68px;
   padding: 0;
-  background: var(--tocado);
-  color: var(--texto);
+  background: var(--destaque-fraco);
+  color: var(--destaque);
   font-size: 24px;
 }
 
 .stepper-botoes button:active {
-  background: #636366;
+  background: var(--tocado);
 }
 
 .preview {
@@ -755,7 +870,7 @@ form input.stepper-numero:not([type='radio']) {
 }
 
 .preview-erro {
-  background: rgb(255 69 58 / 22%);
+  background: var(--perigo-fundo);
 }
 
 .erro {
@@ -811,7 +926,8 @@ form input.stepper-numero:not([type='radio']) {
 }
 
 .navegacao a[aria-current] svg {
-  stroke-width: 2.6;
+  fill: var(--destaque-fraco);
+  stroke-width: 2.4;
 }
 
 /* Mapa dos botijões */
@@ -829,15 +945,15 @@ form input.stepper-numero:not([type='radio']) {
   min-height: 50px;
   padding: 6px 20px;
   border-radius: 25px;
-  background: var(--elevado);
+  background: var(--cartao);
   font-size: 18px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .mapa-seletor a[aria-current] {
-  background: var(--texto);
-  color: #000000;
+  background: var(--destaque);
+  color: var(--sobre-marca);
 }
 
 .mapa-grade {
@@ -846,8 +962,8 @@ form input.stepper-numero:not([type='radio']) {
   gap: 10px;
 }
 
-/* A cor do canecão fica só na tampa: os textos ficam sempre em fundo escuro,
-   legíveis com qualquer cor, inclusive amarelo e branco. */
+/* A cor do canecão fica só na tampa: os textos ficam sempre no fundo branco,
+   legíveis com qualquer cor. */
 .mapa-canecao {
   flex-direction: column;
   justify-content: flex-start;
@@ -861,7 +977,7 @@ form input.stepper-numero:not([type='radio']) {
 }
 
 .mapa-canecao[aria-pressed='true'] {
-  background: var(--tocado);
+  background: var(--destaque-fraco);
   outline: 4px solid var(--destaque);
   outline-offset: 0;
 }
@@ -877,17 +993,19 @@ form input.stepper-numero:not([type='radio']) {
   border-radius: 0;
 }
 
-/* Sem contorno, o preto sumiria no fundo escuro. */
-.mapa-canecao .mapa-tampa[data-cor='preto'] {
+/* Sem contorno, o branco sumiria no fundo claro. */
+.mapa-canecao .mapa-tampa[data-cor='branco'] {
   border-radius: 16px 16px 0 0;
-  box-shadow: inset 0 0 0 2px #ffffff;
+  box-shadow: inset 0 0 0 2px #a9a9b2;
 }
 
 .mapa-numero {
   min-width: 38px;
   padding: 3px 10px;
   border-radius: 19px;
-  background: rgb(0 0 0 / 86%);
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 18%);
+  color: #000000;
   font-size: 20px;
   font-weight: 700;
   white-space: nowrap;
@@ -902,6 +1020,22 @@ form input.stepper-numero:not([type='radio']) {
   line-height: 1.1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+}
+
+.mapa-ocupacao {
+  width: calc(100% - 28px);
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--tocado);
+}
+
+.mapa-ocupacao span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--destaque);
 }
 
 .mapa-livre {
@@ -926,10 +1060,13 @@ form input.stepper-numero:not([type='radio']) {
 }
 
 .mapa-cadastrar {
-  margin-top: 12px;
+  justify-content: flex-start;
+  border-top: 1px solid var(--divisoria);
+  border-radius: 0;
+  font-size: 19px;
 }
 
-.mapa-detalhe + .mapa-cadastrar {
+.mapa-acoes {
   margin-top: 24px;
 }
 
@@ -937,11 +1074,11 @@ form input.stepper-numero:not([type='radio']) {
 
 .ultimo-backup {
   margin-top: 4px;
-  color: var(--texto-suave);
+  color: var(--sobre-marca-suave);
 }
 
 .ultimo-backup.atrasado {
-  color: var(--destaque);
+  color: #ffe08a;
   font-weight: 600;
 }
 
@@ -953,7 +1090,6 @@ form input.stepper-numero:not([type='radio']) {
 
 .confirmacao {
   margin-top: 16px;
-  background: var(--elevado);
 }
 
 .confirmacao h2:focus {
@@ -965,7 +1101,7 @@ form input.stepper-numero:not([type='radio']) {
 }
 
 .confirmacao .acoes button:not(.perigo) {
-  background: var(--tocado);
+  background: var(--fundo);
 }
 
 .acoes + .detalhe {
@@ -980,8 +1116,8 @@ form input.stepper-numero:not([type='radio']) {
   margin-bottom: 16px;
   padding: 10px 16px;
   border-radius: var(--raio);
-  background: var(--destaque-fraco);
-  color: var(--destaque);
+  background: var(--alerta-fundo);
+  color: var(--alerta);
   font-weight: 600;
 }
 
@@ -1003,11 +1139,11 @@ form input.stepper-numero:not([type='radio']) {
   margin: 0 auto;
   padding: 14px 22px;
   border-radius: 26px;
-  background: var(--sucesso);
-  color: #04140a;
+  background: #1c1c1e;
+  color: #ffffff;
   font-size: 18px;
   font-weight: 700;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 60%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
   pointer-events: none;
   animation: surgir 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -1101,7 +1237,7 @@ details[open] summary::after {
   gap: 12px;
   max-width: 640px;
   margin: 0 auto;
-  padding: calc(12px + env(safe-area-inset-top)) var(--margem) 0;
+  padding: calc(12px + env(safe-area-inset-top)) var(--margem) 12px;
 }
 
 #avisos:not(:empty) + #tela {
@@ -1111,7 +1247,7 @@ details[open] summary::after {
 .aviso-topo {
   padding: 14px 16px;
   border-radius: var(--raio);
-  background: var(--destaque-fraco);
+  background: var(--alerta-fundo);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1129,7 +1265,7 @@ details[open] summary::after {
   flex: none;
   width: 24px;
   height: 24px;
-  border: 2px solid #ffffff;
+  border: 1px solid rgb(0 0 0 / 35%);
   border-radius: 50%;
   background: #7d8782;
 }

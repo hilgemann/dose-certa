@@ -3,7 +3,7 @@ import { obter } from '../db/banco.js';
 import { aplicar } from '../db/alteracoes.js';
 import { avisarGravado } from './avisos.js';
 import { barra, criar } from './elementos.js';
-import { areaDeApagar, campo, entradaDeTexto, formulario } from './formulario.js';
+import { areaDeApagar, bloco, campo, entradaDeTexto, formulario } from './formulario.js';
 
 export async function telaEditarTouro(db, id) {
   const touro = await obter(db, 'touros', id);
@@ -26,7 +26,7 @@ export async function telaEditarTouro(db, id) {
         location.replace(ficha);
       },
     },
-    campo('Nome ou código', nome),
+    bloco(campo('Nome ou código', nome)),
   );
 
   return [

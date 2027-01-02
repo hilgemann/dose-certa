@@ -4,9 +4,9 @@ import { dataLocalIso } from '../core/datas.js';
 import { ehDaRaque, espacoLivreDoCanecao, raquesLivres, registrarEntrada } from '../core/estoque.js';
 import { listarTudo, obter } from '../db/banco.js';
 import { lancar } from '../db/lancamentos.js';
-import { barra, contar, criar } from './elementos.js';
+import { barra, contar, criar, telaVazia } from './elementos.js';
 import {
-  campo, entradaDeTexto, escolha, escolhaDeCanecao, formulario, grupo, lista, mensagemDeErro,
+  bloco, campo, entradaDeTexto, escolha, escolhaDeCanecao, formulario, grupo, lista, mensagemDeErro,
   stepper,
 } from './formulario.js';
 
@@ -23,8 +23,12 @@ export async function telaLancarEntrada(db, produtorId) {
     return [
       ...voltar,
       topo,
-      criar('p', { className: 'aviso' }, 'Antes da primeira entrada, cadastre o botijão.'),
-      criar('a', { className: 'botao principal', href: '#/botijao/novo' }, 'Cadastrar botijão'),
+      telaVazia({
+        desenho: 'botijao',
+        titulo: 'Falta o botijão',
+        texto: 'Antes da primeira entrada, cadastre o botijão onde as doses ficam.',
+        acao: { href: '#/botijao/novo', texto: 'Cadastrar botijão' },
+      }),
     ];
   }
 
@@ -36,7 +40,7 @@ export async function telaLancarEntrada(db, produtorId) {
   ], produtorId ?? (dados.produtores.length === 0 ? NOVO : ''));
   const nomeDoProdutor = entradaDeTexto({ autocapitalize: 'words' });
   const contato = entradaDeTexto({ type: 'tel', placeholder: 'Opcional' });
-  const produtorNovo = criar('div', { className: 'campos' },
+  const produtorNovo = criar('div', {},
     campo('Nome do produtor novo', nomeDoProdutor),
     campo('Telefone', contato));
 
@@ -67,14 +71,14 @@ export async function telaLancarEntrada(db, produtorId) {
 
   const { elemento, botao } = formulario(
     { textoDoBotao: 'Confirmar entrada', aoConfirmar: confirmar },
-    grupo('Produtor', produtor, produtorNovo),
-    grupo('Touro', areaDoTouro, touroNovo),
+    grupo('Produtor e touro',
+      bloco(campo('Produtor', produtor), produtorNovo, areaDoTouro, touroNovo)),
     grupo('Guardar em qual canecão', ...canecao.elementos),
     grupoDaRaque,
     grupo('Doses em cada hack', quantidade.elemento),
     grupoDeQuantas,
     preview,
-    campo('Data', data),
+    bloco(campo('Data', data)),
   );
 
   produtor.addEventListener('change', montarTouros);
@@ -88,9 +92,8 @@ export async function telaLancarEntrada(db, produtorId) {
       ...touros.map((t) => ({ valor: t.id, texto: t.nome_codigo })),
       { valor: NOVO, texto: '+ Novo touro' },
     ]);
-    touro.ariaLabel = 'Touro';
     touro.addEventListener('change', trocarTouro);
-    areaDoTouro.replaceChildren(touro);
+    areaDoTouro.replaceChildren(campo('Touro', touro));
     areaDoTouro.hidden = touros.length === 0;
     produtorNovo.hidden = produtor.value !== NOVO;
     trocarTouro();
@@ -206,10 +209,12 @@ function entradaGravada(touro, transacoes) {
   const total = transacoes.reduce((soma, t) => soma + t.quantidade, 0);
   return [
     criar('header', { className: 'topo' }, criar('h1', {}, 'Entrada gravada')),
-    criar('p', { className: 'aviso', role: 'status' },
-      `${contar(total, 'dose', 'doses')} de ${touro.nome_codigo}, ` +
-      `em ${contar(transacoes.length, 'hack', 'hacks')}. ` +
-      'Faça um backup agora para não perder esta compra.'),
+    telaVazia({
+      desenho: 'certo',
+      titulo: `${contar(total, 'dose', 'doses')} de ${touro.nome_codigo}, `
+        + `em ${contar(transacoes.length, 'hack', 'hacks')}.`,
+      texto: 'Faça um backup agora para não perder esta compra.',
+    }),
     criar('div', { className: 'acoes' },
       criar('a', { className: 'botao principal', href: '#/backup' }, 'Fazer backup'),
       criar('a', { className: 'botao', href: `#/produtor/${touro.produtor_id}/entrada` },

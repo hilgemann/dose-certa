@@ -7,6 +7,11 @@ export function campo(rotulo, controle) {
   return criar('label', { className: 'campo' }, criar('span', {}, rotulo), controle);
 }
 
+/** Campos num bloco só, separados por linhas finas. */
+export function bloco(...campos) {
+  return criar('div', { className: 'bloco' }, ...campos);
+}
+
 export function entradaDeTexto(propriedades = {}) {
   return criar('input', { type: 'text', autocomplete: 'off', ...propriedades });
 }
@@ -87,7 +92,7 @@ export function escolhaDeCanecao({ botijoes, canecoes }, selecionado, aoMudar) {
     aoMudar,
   );
   const elementos = botijoes.map((botijao) =>
-    criar('div', {},
+    criar('div', { className: 'cartao' },
       criar('p', { className: 'contato' }, botijao.apelido),
       criar('div', { className: 'grade-canecoes' },
         ...opcoes.rotulos.filter((_, i) => ordenados[i].botijao_id === botijao.id))));

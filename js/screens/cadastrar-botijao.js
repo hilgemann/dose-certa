@@ -6,7 +6,7 @@ import { adicionarBotijao } from '../db/cadastros.js';
 import { avisarGravado } from './avisos.js';
 import { barra, criar, marcaDeCor } from './elementos.js';
 import {
-  areaDeApagar, campo, entradaDeNumero, entradaDeTexto, escolha, formulario, grupo, lerNumero, lista,
+  areaDeApagar, bloco, campo, entradaDeNumero, entradaDeTexto, escolha, formulario, grupo, lerNumero, lista,
 } from './formulario.js';
 
 /** @param id botijão a editar; sem ele, cadastra um novo */
@@ -67,9 +67,11 @@ export async function telaCadastrarBotijao(db, id) {
         location.replace(`#/mapa/${idGravado}`);
       },
     },
-    campo('Apelido', apelido),
-    campo('Litragem (litros)', litragem),
-    campo('Capacidade (doses)', capacidade),
+    bloco(
+      campo('Apelido', apelido),
+      campo('Litragem (litros)', litragem),
+      campo('Capacidade (doses)', capacidade),
+    ),
     grupo('Tipo', criar('div', { className: 'duas-colunas' }, ...tipo.rotulos)),
     grupo('Dono', criar('div', { className: 'duas-colunas' }, ...dono.rotulos)),
     grupo('Cor de cada canecão', ...cores.map(linhaDeCor)),

@@ -5,7 +5,7 @@ import { aplicar } from '../db/alteracoes.js';
 import { avisarGravado } from './avisos.js';
 import { barra, contar, criar } from './elementos.js';
 import {
-  areaDeApagar, campo, entradaDeNumero, escolhaDeCanecao, formulario, grupo, lerNumero, lista,
+  areaDeApagar, bloco, campo, entradaDeNumero, escolhaDeCanecao, formulario, grupo, lerNumero, lista,
   mensagemDeErro, stepper,
 } from './formulario.js';
 import { formatarData } from './linha-lancamento.js';
@@ -60,11 +60,13 @@ export async function telaCorrigirLancamento(db, id) {
     },
     grupo('Touro', touro),
     grupo('Canecão', ...canecao.elementos),
-    campo('Número do hack', raque),
+    bloco(campo('Número do hack', raque)),
     grupo(textos.doses, quantidade.elemento),
     preview,
-    campo('Data', data),
-    ...(ehSaida ? [campo('Vacas inseminadas', vacas)] : []),
+    bloco(
+      campo('Data', data),
+      ...(ehSaida ? [campo('Vacas inseminadas', vacas)] : []),
+    ),
   );
 
   function atualizar() {

@@ -26,6 +26,34 @@ export function barra(destino, texto, acao) {
     ...(acao ? [criar('a', { className: 'barra-acao', href: acao.href }, acao.texto)] : []));
 }
 
+// Traços de 24×24, no mesmo estilo dos ícones da barra de abas.
+const ICONES = {
+  botijao: 'M9 3h6v4H9zM7 7h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2',
+  gota: 'M12 3c3.5 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 2.5-6.5 6-11',
+  calendario: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  certo: 'M5 12.5l4.5 4.5L19 7.5',
+};
+
+function icone(nome) {
+  const SVG = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const traco = document.createElementNS(SVG, 'path');
+  traco.setAttribute('d', ICONES[nome]);
+  svg.append(traco);
+  return svg;
+}
+
+/** Mensagem no lugar de uma lista vazia, dizendo o que fazer. `acao`: { href, texto } */
+export function telaVazia({ desenho, titulo, texto, acao }) {
+  return criar('section', { className: 'vazio' },
+    criar('span', { className: 'vazio-icone' }, icone(desenho)),
+    criar('h2', {}, titulo),
+    ...(texto ? [criar('p', {}, texto)] : []),
+    ...(acao ? [criar('a', { className: 'botao principal', href: acao.href }, acao.texto)] : []));
+}
+
 /** contar(1, 'dose', 'doses') → "1 dose" */
 export function contar(numero, singular, plural) {
   return `${formatar(numero)} ${numero === 1 ? singular : plural}`;

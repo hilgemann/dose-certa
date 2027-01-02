@@ -4,7 +4,7 @@ import { listarTudo } from '../db/banco.js';
 import { aplicar } from '../db/alteracoes.js';
 import { avisarGravado } from './avisos.js';
 import { barra, criar } from './elementos.js';
-import { areaDeApagar, campo, entradaDeTexto, formulario, grupo } from './formulario.js';
+import { areaDeApagar, bloco, campo, entradaDeTexto, formulario, grupo } from './formulario.js';
 
 export async function telaEditarProdutor(db, id) {
   const ficha = detalharProdutor(id, await listarTudo(db));
@@ -27,8 +27,7 @@ export async function telaEditarProdutor(db, id) {
         location.replace(`#/produtor/${id}`);
       },
     },
-    campo('Nome', nome),
-    campo('Telefone', contato),
+    bloco(campo('Nome', nome), campo('Telefone', contato)),
   );
 
   return [

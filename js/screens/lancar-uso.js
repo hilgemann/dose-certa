@@ -6,7 +6,7 @@ import { lancar } from '../db/lancamentos.js';
 import { avisarGravado } from './avisos.js';
 import { barra, contar, criar, formatar, marcaDeCor } from './elementos.js';
 import {
-  campo, entradaDeNumero, escolha, formulario, grupo, lerNumero, mensagemDeErro, stepper,
+  bloco, campo, entradaDeNumero, escolha, formulario, grupo, lerNumero, mensagemDeErro, stepper,
 } from './formulario.js';
 
 export async function telaLancarUso(db, produtorId) {
@@ -65,8 +65,7 @@ export async function telaLancarUso(db, produtorId) {
     grupo('De qual hack', ...origem.rotulos),
     grupo('Doses', quantidade.elemento),
     preview,
-    campo('Data', data),
-    campoDeVacas,
+    bloco(campo('Data', data), campoDeVacas),
   );
 
   function atualizar() {

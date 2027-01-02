@@ -1,7 +1,7 @@
 import { dataLocalIso, ehDataIso, somarDias } from '../core/datas.js';
 import { listarLancamentosDoDia } from '../core/historico.js';
 import { listarTudo } from '../db/banco.js';
-import { contar, criar } from './elementos.js';
+import { contar, criar, telaVazia } from './elementos.js';
 import { linhaDoLancamento } from './linha-lancamento.js';
 
 /** @param dataIso dia a mostrar; sem ele, hoje */
@@ -16,6 +16,7 @@ export async function telaHistorico(db, dataIso) {
   });
   const resumo = criar('p', { className: 'aviso', role: 'status' });
   const lista = criar('ul', { className: 'lista' });
+  const vazio = telaVazia({ desenho: 'calendario', titulo: 'Nenhum lançamento neste dia.' });
 
   const atualizar = () => {
     const lancamentos = ehDataIso(dia.value) ? listarLancamentosDoDia(dia.value, dados) : [];
@@ -27,7 +28,8 @@ export async function telaHistorico(db, dataIso) {
       ? `Total do dia: ${contar(somar('saida'), 'dose usada', 'doses usadas')}`
         + `${perdidas > 0 ? ` e ${contar(perdidas, 'perdida', 'perdidas')}` : ''}. `
         + 'Toque num lançamento para corrigir.'
-      : 'Nenhum lançamento neste dia.';
+      : '';
+    vazio.hidden = lancamentos.length > 0;
     lista.replaceChildren(...lancamentos.map((l) => linhaDoLancamento(l, l.produtor)));
   };
   const mudarDia = () => {
@@ -52,5 +54,6 @@ export async function telaHistorico(db, dataIso) {
       botaoDeDia('Dia anterior', -1), dia, botaoDeDia('Dia seguinte', 1)),
     resumo,
     lista,
+    vazio,
   ];
 }

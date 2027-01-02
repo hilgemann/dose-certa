@@ -1,6 +1,6 @@
 import { mapearBotijoes } from '../core/mapa.js';
 import { listarTudo } from '../db/banco.js';
-import { contar, criar, formatar, marcaDeCor } from './elementos.js';
+import { contar, criar, formatar, marcaDeCor, telaVazia } from './elementos.js';
 
 /** Sem botijaoId, mostra o primeiro botijão. */
 export async function telaMapaBotijoes(db, botijaoId) {
@@ -10,19 +10,27 @@ export async function telaMapaBotijoes(db, botijaoId) {
     : botijoes.find((b) => b.id === botijaoId);
 
   return [
-    criar('header', { className: 'topo' }, criar('h1', {}, 'Mapa dos botijões')),
-    ...(botijoes.length > 0 ? [seletorDeBotijao(botijoes, botijao)] : []),
+    criar('header', { className: 'topo' },
+      criar('h1', {}, 'Botijões'),
+      ...(botijoes.length === 1 ? [criar('p', { className: 'contato' }, botijoes[0].apelido)] : [])),
+    ...(botijoes.length > 1 || (botijoes.length > 0 && !botijao) ? [seletorDeBotijao(botijoes, botijao)] : []),
     ...(botijao ? mapaDoBotijao(botijao) : [avisoSemBotijao(botijoes)]),
-    ...(botijao
-      ? [criar('a', { className: 'mapa-cadastrar', href: `#/botijao/${botijao.id}/editar` }, `Editar ${botijao.apelido}`)]
-      : []),
-    criar('a', { className: 'mapa-cadastrar', href: '#/botijao/novo' }, 'Cadastrar botijão'),
+    ...(botijoes.length > 0 ? [criar('div', { className: 'bloco mapa-acoes' },
+      ...(botijao
+        ? [criar('a', { className: 'mapa-cadastrar', href: `#/botijao/${botijao.id}/editar` }, `Editar ${botijao.apelido}`)]
+        : []),
+      criar('a', { className: 'mapa-cadastrar', href: '#/botijao/novo' }, 'Cadastrar botijão'))] : []),
   ];
 }
 
 function avisoSemBotijao(botijoes) {
-  return criar('p', { className: 'aviso' },
-    botijoes.length === 0 ? 'Nenhum botijão cadastrado.' : 'Botijão não encontrado.');
+  if (botijoes.length > 0) return criar('p', { className: 'aviso' }, 'Botijão não encontrado.');
+  return telaVazia({
+    desenho: 'botijao',
+    titulo: 'Nenhum botijão cadastrado.',
+    texto: 'Aqui aparecem os canecões, com as doses de cada um.',
+    acao: { href: '#/botijao/novo', texto: 'Cadastrar botijão' },
+  });
 }
 
 function seletorDeBotijao(botijoes, atual) {
@@ -63,6 +71,8 @@ function botaoDoCanecao({ numero, cor, doses, espaco_livre, passou_da_estimativa
   const tampa = criar('span', { className: 'cor mapa-tampa' },
     criar('span', { className: 'mapa-numero' }, String(numero)));
   tampa.dataset.cor = cor;
+  const ocupado = criar('span', {});
+  ocupado.style.width = `${passou_da_estimativa ? 100 : (100 * doses) / (doses + espaco_livre || 1)}%`;
 
   return criar('button', {
     type: 'button',
@@ -74,6 +84,7 @@ function botaoDoCanecao({ numero, cor, doses, espaco_livre, passou_da_estimativa
   tampa,
   criar('strong', {}, formatar(doses)),
   criar('span', {}, doses === 1 ? 'dose' : 'doses'),
+  criar('span', { className: 'mapa-ocupacao' }, ocupado),
   criar('span', { className: 'mapa-livre' }, livre));
 }
 
