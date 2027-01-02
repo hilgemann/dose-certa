@@ -55,11 +55,12 @@ describe('corrigirLancamento', () => {
   test('trocar o canecão de uma entrada sem usos move as doses, criando a alocação', () => {
     const semUso = dados();
     semUso.transacoes.pop();
-    semUso.alocacoes[0].quantidade = 50;
-    const { gravar } = correcao.corrigirLancamento(1, entrada({ canecao_id: 2 }), semUso);
+    semUso.transacoes[0].quantidade = 20;
+    semUso.alocacoes[0].quantidade = 20;
+    const { gravar } = correcao.corrigirLancamento(1, entrada({ canecao_id: 2, quantidade: 20 }), semUso);
     assert.deepEqual(gravar.alocacoes, [
       { id: 5, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 0 },
-      { canecao_id: 2, touro_id: 10, raque: 1, quantidade: 50 },
+      { canecao_id: 2, touro_id: 10, raque: 1, quantidade: 20 },
     ]);
   });
 
@@ -89,14 +90,39 @@ describe('corrigirLancamento', () => {
   });
 });
 
+// Os dados deste arquivo têm um hack de 42 doses, gravado antes de existir o limite.
+describe('limite de 20 doses por hack', () => {
+  test('corrigir uma entrada não pode aumentar um hack acima do limite', () => {
+    rejeita(() => correcao.corrigirLancamento(1, entrada({ quantidade: 51 }), dados()), /até 20 doses/);
+  });
+
+  test('nem mover para outro hack mais do que cabe', () => {
+    const base = dados();
+    base.transacoes.pop();
+    base.alocacoes[0].quantidade = 50;
+    rejeita(() => correcao.corrigirLancamento(1, entrada({ raque: 2 }), base), /até 20 doses/);
+  });
+
+  test('hack antigo acima do limite ainda pode ter a data ou a quantidade corrigida', () => {
+    const { gravar } = correcao.corrigirLancamento(1, entrada({ data: '2026-01-11' }), dados());
+    assert.equal(gravar.alocacoes[0].quantidade, 42);
+    assert.equal(gravar.transacoes[0].data, '2026-01-11');
+  });
+
+  test('apagar um uso devolve as doses mesmo acima do limite', () => {
+    assert.equal(correcao.apagarLancamento(2, dados()).gravar.alocacoes[0].quantidade, 50);
+  });
+});
+
 describe('raque e perda', () => {
   test('mudar só a raque move as doses entre as duas', () => {
     const base = dados();
     base.transacoes.pop();
-    base.alocacoes[0].quantidade = 50;
-    assert.deepEqual(correcao.corrigirLancamento(1, entrada({ raque: 2 }), base).gravar.alocacoes, [
+    base.transacoes[0].quantidade = 20;
+    base.alocacoes[0].quantidade = 20;
+    assert.deepEqual(correcao.corrigirLancamento(1, entrada({ raque: 2, quantidade: 20 }), base).gravar.alocacoes, [
       { id: 5, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 0 },
-      { canecao_id: 1, touro_id: 10, raque: 2, quantidade: 50 },
+      { canecao_id: 1, touro_id: 10, raque: 2, quantidade: 20 },
     ]);
   });
 

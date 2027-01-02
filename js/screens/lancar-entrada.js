@@ -1,13 +1,17 @@
 import { criarProdutor, criarTouro } from '../core/cadastro.js';
 import { detalharProdutor, resumirProdutores } from '../core/consultas.js';
 import { dataLocalIso } from '../core/datas.js';
-import { ehDaRaque, espacoLivreDoCanecao, raquesLivres, registrarEntrada } from '../core/estoque.js';
+import {
+  conferirDivisao, DOSES_POR_RAQUE, ehDaRaque, espacoLivreDoCanecao, raquesLivres,
+  registrarEntrada, sugerirDivisao,
+} from '../core/estoque.js';
+import { descreverNumeros } from '../core/textos.js';
 import { listarTudo, obter } from '../db/banco.js';
 import { lancar } from '../db/lancamentos.js';
-import { barra, contar, criar, telaVazia } from './elementos.js';
+import { barra, contar, criar, formatar, telaVazia } from './elementos.js';
 import {
-  bloco, campo, entradaDeTexto, escolha, escolhaDeCanecao, formulario, grupo, lista, mensagemDeErro,
-  stepper,
+  bloco, campo, entradaDeNumero, entradaDeTexto, escolha, escolhaDeCanecao, formulario, grupo, lerNumero, lista,
+  mensagemDeErro, stepper,
 } from './formulario.js';
 
 const NOVO = 'novo';
@@ -56,12 +60,15 @@ export async function telaLancarEntrada(db, produtorId) {
   const areaDaRaque = criar('div', { className: 'campos' });
   const grupoDaRaque = grupo('Em qual hack', areaDaRaque);
   let raque;
-  const quantasRaques = stepper(() => atualizar(), {
-    rotulo: 'Quantidade de hacks', passos: [-1, 1],
-  });
-  const grupoDeQuantas = grupo('Quantos hacks novos', quantasRaques.elemento);
 
-  const quantidade = stepper(() => atualizar());
+  const quantidade = stepper(() => sugerir());
+
+  // Divisão da compra em raques: a sugestão pode ser aceita como está ou editada.
+  let divisao = [];
+  let editando = false;
+  const areaDaDivisao = criar('div', { className: 'divisao' });
+  const grupoDaDivisao = grupo('Sugestão de divisão', areaDaDivisao);
+
   const data = criar('input', { type: 'date', value: dataLocalIso(new Date()) });
   data.addEventListener('input', () => atualizar());
   const preview = criar('p', { className: 'preview', role: 'status' });
@@ -75,8 +82,8 @@ export async function telaLancarEntrada(db, produtorId) {
       bloco(campo('Produtor', produtor), produtorNovo, areaDoTouro, touroNovo)),
     grupo('Guardar em qual canecão', ...canecao.elementos),
     grupoDaRaque,
-    grupo('Doses em cada hack', quantidade.elemento),
-    grupoDeQuantas,
+    grupo('Total de doses', quantidade.elemento),
+    grupoDaDivisao,
     preview,
     bloco(campo('Data', data)),
   );
@@ -109,28 +116,116 @@ export async function telaLancarEntrada(db, produtorId) {
 
   function montarRaques() {
     const existentes = alocacoesDoTouro()
-      .filter((a) => a.canecao_id === canecao.valor() && a.quantidade > 0)
+      .filter((a) => a.canecao_id === canecao.valor()
+        && a.quantidade > 0 && a.quantidade < DOSES_POR_RAQUE)
       .sort((a, b) => a.raque - b.raque);
     raque = escolha('raque', [
-      { valor: NOVO, conteudo: ['Hack novo'] },
+      { valor: NOVO, conteudo: ['Só hacks novos'] },
       ...existentes.map((a) => ({
         valor: a.raque,
-        conteudo: [`Hack ${a.raque}: já tem ${contar(a.quantidade, 'dose', 'doses')}`],
+        conteudo: [`Completar o hack ${a.raque}, que tem ${contar(a.quantidade, 'dose', 'doses')}`],
       })),
-    ], NOVO, () => atualizar());
+    ], NOVO, () => sugerir());
     areaDaRaque.replaceChildren(...raque.rotulos);
     grupoDaRaque.hidden = existentes.length === 0;
+    sugerir();
+  }
+
+  /** Refaz a sugestão. Mudar o total, o touro ou o canecão descarta o que foi editado. */
+  function sugerir() {
+    try {
+      divisao = canecao.valor() === undefined ? [] : sugerirDivisao({
+        canecao_id: canecao.valor(),
+        touro_id: idDoTouro(),
+        quantidade: quantidade.valor(),
+        completar: raque.valor() === NOVO ? undefined : raque.valor(),
+      }, dados.alocacoes);
+    } catch {
+      divisao = []; // atualizar() mostra o motivo
+    }
+    montarDivisao();
     atualizar();
   }
 
-  /** Um lançamento por raque, todos com a mesma quantidade. */
+  function montarDivisao() {
+    grupoDaDivisao.hidden = divisao.length === 0;
+    const botaoDeTexto = (texto, aoTocar) => {
+      const botaoNovo = criar('button', { type: 'button' }, texto);
+      botaoNovo.addEventListener('click', aoTocar);
+      return botaoNovo;
+    };
+    if (!editando) {
+      areaDaDivisao.replaceChildren(
+        ...resumirDivisao(divisao),
+        botaoDeTexto('Editar divisão', () => { editando = true; montarDivisao(); }),
+      );
+      return;
+    }
+    areaDaDivisao.replaceChildren(
+      ...divisao.map(linhaEditavel),
+      botaoDeTexto('Adicionar hack', adicionarRaque),
+      botaoDeTexto('Voltar à sugestão', () => { editando = false; sugerir(); }),
+    );
+  }
+
+  function linhaEditavel(parte) {
+    const nome = `hack ${parte.raque}`;
+    const saldo = alocacoesDoTouro().find(
+      (a) => a.canecao_id === canecao.valor() && a.raque === parte.raque,
+    )?.quantidade;
+    const doses = entradaDeNumero({ value: parte.quantidade, ariaLabel: `Doses no ${nome}` });
+    doses.addEventListener('focus', () => doses.select());
+    doses.addEventListener('input', () => {
+      parte.quantidade = lerNumero(doses) ?? 0;
+      atualizar();
+    });
+    const botaoDePasso = (texto, rotulo, passo) => {
+      const passar = criar('button', { type: 'button', ariaLabel: `${rotulo} ${nome}` }, texto);
+      passar.addEventListener('click', () => {
+        parte.quantidade = Math.max(0, (parte.quantidade || 0) + passo);
+        doses.value = parte.quantidade;
+        atualizar();
+      });
+      return passar;
+    };
+    return criar('div', { className: 'divisao-linha' },
+      criar('span', { className: 'linha-texto' },
+        `Hack ${parte.raque}`,
+        ...(saldo ? [criar('span', { className: 'detalhe' }, `já tem ${saldo}`)] : [])),
+      botaoDePasso('−', 'Tirar uma dose do', -1),
+      doses,
+      botaoDePasso('+', 'Pôr uma dose no', 1));
+  }
+
+  /** O hack novo já vem com as doses que faltam distribuir. */
+  function adicionarRaque() {
+    const usadas = divisao.map((p) => p.raque);
+    try {
+      const proxima = raquesLivres(
+        canecao.valor(), idDoTouro(), usadas.length + 1, dados.alocacoes,
+      ).find((numero) => !usadas.includes(numero));
+      const faltam = quantidade.valor() - divisao.reduce((soma, p) => soma + p.quantidade, 0);
+      divisao.push({
+        raque: proxima,
+        quantidade: Math.min(DOSES_POR_RAQUE, Math.max(0, faltam || 0)),
+      });
+      montarDivisao();
+      atualizar();
+    } catch (erro) {
+      mostrarErro(erro);
+    }
+  }
+
+  function mostrarErro(erro) {
+    preview.textContent = mensagemDeErro(erro);
+    preview.classList.add('preview-erro');
+    botao.disabled = true;
+  }
+
+  /** Um lançamento por raque da divisão. As zeradas na edição ficam de fora. */
   function montarLancamentos(touro_id) {
-    const canecao_id = canecao.valor();
-    const numeros = raque.valor() === NOVO
-      ? raquesLivres(canecao_id, idDoTouro(), quantasRaques.valor(), dados.alocacoes)
-      : [raque.valor()];
-    return numeros.map((numero) => ({
-      canecao_id, touro_id, raque: numero, quantidade: quantidade.valor(), data: data.value,
+    return divisao.filter((parte) => parte.quantidade !== 0).map((parte) => ({
+      canecao_id: canecao.valor(), touro_id, ...parte, data: data.value,
     }));
   }
 
@@ -138,7 +233,6 @@ export async function telaLancarEntrada(db, produtorId) {
     const canecaoId = canecao.valor();
     preview.classList.remove('preview-erro');
     botao.disabled = true;
-    grupoDeQuantas.hidden = raque.valor() !== NOVO;
     if (canecaoId === undefined) {
       preview.textContent = 'Escolha o canecão.';
       return;
@@ -146,26 +240,26 @@ export async function telaLancarEntrada(db, produtorId) {
     const { numero, botijao_id } = dados.canecoes.find((c) => c.id === canecaoId);
     const botijao = dados.botijoes.find((b) => b.id === botijao_id);
     try {
+      const total = quantidade.valor();
+      // Recusa o total inválido, que não chega a ter divisão.
+      sugerirDivisao({ canecao_id: canecaoId, quantidade: total }, dados.alocacoes);
       const lancamentos = montarLancamentos(idDoTouro() ?? NOVO);
-      // As raques recebem a mesma quantidade: validar a primeira vale para todas.
-      const { alocacao } = registrarEntrada(
-        dados.alocacoes.find(ehDaRaque(lancamentos[0])),
-        lancamentos[0],
-      );
-      const total = quantidade.valor() * lancamentos.length;
+      for (const lancamento of lancamentos) {
+        registrarEntrada(dados.alocacoes.find(ehDaRaque(lancamento)), lancamento);
+      }
+      conferirDivisao(total, lancamentos);
       const livre = Math.floor(
         espacoLivreDoCanecao({ id: canecaoId }, botijao, dados.alocacoes) - total,
       );
       preview.textContent =
         `${botijao.apelido} · Canecão ${numero}: ` +
-        `${descreverRaques(lancamentos, alocacao.quantidade)} ` +
+        `${contar(total, 'dose', 'doses')} em ${contar(lancamentos.length, 'hack', 'hacks')}. ` +
         (livre >= 0
           ? `Espaço livre estimado depois: ${contar(livre, 'dose', 'doses')}.`
           : 'Atenção: pela estimativa, passa da capacidade deste canecão.');
       botao.disabled = false;
     } catch (erro) {
-      preview.textContent = mensagemDeErro(erro);
-      preview.classList.add('preview-erro');
+      mostrarErro(erro);
     }
   }
 
@@ -196,12 +290,18 @@ export async function telaLancarEntrada(db, produtorId) {
   }
 }
 
-function descreverRaques(lancamentos, saldo) {
-  const doses = contar(saldo, 'dose', 'doses');
-  if (lancamentos.length === 1) return `o hack ${lancamentos[0].raque} fica com ${doses}.`;
-  const numeros = new Intl.ListFormat('pt-BR').format(lancamentos.map((l) => String(l.raque)));
-  const total = contar(saldo * lancamentos.length, 'dose', 'doses');
-  return `hacks ${numeros}, com ${doses} cada. Ao todo, ${total}.`;
+/** Uma linha por quantidade: "Hacks 1 a 6 … 20 doses cada", "Hack 7 … 5 doses". */
+function resumirDivisao(divisao) {
+  const porQuantidade = new Map();
+  for (const { raque, quantidade } of divisao) {
+    porQuantidade.set(quantidade, [...(porQuantidade.get(quantidade) ?? []), raque]);
+  }
+  return [...porQuantidade].map(([quantidade, raques]) =>
+    criar('div', { className: 'divisao-linha' },
+      criar('span', { className: 'linha-texto' },
+        `${raques.length === 1 ? 'Hack' : 'Hacks'} ${descreverNumeros(raques.sort((a, b) => a - b))}`),
+      criar('strong', {}, formatar(quantidade)),
+      raques.length === 1 ? (quantidade === 1 ? 'dose' : 'doses') : 'cada'));
 }
 
 /** Depois de uma compra, oferece o backup: é o evento mais custoso de perder. */
@@ -215,6 +315,7 @@ function entradaGravada(touro, transacoes) {
         + `em ${contar(transacoes.length, 'hack', 'hacks')}.`,
       texto: 'Faça um backup agora para não perder esta compra.',
     }),
+    criar('div', { className: 'divisao' }, ...resumirDivisao(transacoes)),
     criar('div', { className: 'acoes' },
       criar('a', { className: 'botao principal', href: '#/backup' }, 'Fazer backup'),
       criar('a', { className: 'botao', href: `#/produtor/${touro.produtor_id}/entrada` },

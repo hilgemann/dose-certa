@@ -123,30 +123,102 @@ describe('raquesLivres', () => {
 
 describe('registrarEntrada', () => {
   test('cria a alocação quando ainda não existe, e gera o histórico', () => {
-    const resultado = estoque.registrarEntrada(undefined, lancamento({ quantidade: 30 }));
+    const resultado = estoque.registrarEntrada(undefined, lancamento({ quantidade: 20 }));
 
     assert.deepEqual(resultado, {
-      alocacao: { canecao_id: 1, touro_id: 10, raque: 1, quantidade: 30 },
+      alocacao: { canecao_id: 1, touro_id: 10, raque: 1, quantidade: 20 },
       transacao: {
         tipo: 'entrada',
         data: '2026-03-15',
         touro_id: 10,
         canecao_id: 1,
         raque: 1,
-        quantidade: 30,
+        quantidade: 20,
       },
     });
   });
 
   test('soma na alocação existente, mantendo o mesmo id', () => {
-    const { alocacao } = estoque.registrarEntrada(alocacaoCom(20), lancamento({ quantidade: 30 }));
-    assert.deepEqual(alocacao, { id: 7, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 50 });
+    const { alocacao } = estoque.registrarEntrada(alocacaoCom(5), lancamento({ quantidade: 15 }));
+    assert.deepEqual(alocacao, { id: 7, canecao_id: 1, touro_id: 10, raque: 1, quantidade: 20 });
   });
 
   test('não altera a alocação recebida', () => {
-    const original = alocacaoCom(20);
+    const original = alocacaoCom(10);
     estoque.registrarEntrada(original, lancamento());
-    assert.deepEqual(original, alocacaoCom(20));
+    assert.deepEqual(original, alocacaoCom(10));
+  });
+
+  test('recusa passar de 20 doses no hack, dizendo quanto cabe', () => {
+    const recusa = (alocacao, quantidade, message) => assert.throws(
+      () => estoque.registrarEntrada(alocacao, lancamento({ quantidade })),
+      { name: 'ErroEstoque', message },
+    );
+    recusa(undefined, 21, 'Cada hack leva até 20 doses: no hack 1 cabem 20.');
+    recusa(alocacaoCom(5), 16, 'Cada hack leva até 20 doses: no hack 1 cabem mais 15.');
+    recusa(alocacaoCom(19), 2, 'Cada hack leva até 20 doses: no hack 1 cabe mais 1.');
+    recusa(alocacaoCom(20), 1, 'Cada hack leva até 20 doses: o hack 1 está cheio.');
+    recusa(alocacaoCom(42), 1, 'Cada hack leva até 20 doses: o hack 1 está cheio.');
+  });
+});
+
+describe('sugerirDivisao', () => {
+  const alocacoes = [
+    { canecao_id: 1, touro_id: 10, raque: 2, quantidade: 5 },
+    { canecao_id: 1, touro_id: 11, raque: 1, quantidade: 20 },
+  ];
+  const sugerir = (campos) =>
+    estoque.sugerirDivisao({ canecao_id: 1, touro_id: 10, ...campos }, alocacoes);
+
+  test('125 doses: 6 hacks com 20 e um com 5', () => {
+    assert.deepEqual(
+      estoque.sugerirDivisao({ canecao_id: 1, touro_id: undefined, quantidade: 125 }, alocacoes),
+      [1, 2, 3, 4, 5, 6, 7].map((raque) => ({ raque, quantidade: raque === 7 ? 5 : 20 })),
+    );
+  });
+
+  test('múltiplo de 20 não deixa hack vazio no fim', () => {
+    assert.deepEqual(sugerir({ quantidade: 40 }),
+      [{ raque: 1, quantidade: 20 }, { raque: 3, quantidade: 20 }]);
+  });
+
+  test('até 20 doses ficam num hack só', () => {
+    assert.deepEqual(sugerir({ quantidade: 20 }), [{ raque: 1, quantidade: 20 }]);
+  });
+
+  test('completa primeiro o hack escolhido, e o resto vai para novos', () => {
+    assert.deepEqual(sugerir({ quantidade: 40, completar: 2 }), [
+      { raque: 2, quantidade: 15 }, { raque: 1, quantidade: 20 }, { raque: 3, quantidade: 5 },
+    ]);
+    assert.deepEqual(sugerir({ quantidade: 8, completar: 2 }), [{ raque: 2, quantidade: 8 }]);
+  });
+
+  test('aceita até 1000 doses de uma vez', () => {
+    assert.equal(sugerir({ quantidade: 1000 }).length, 50);
+    assert.throws(() => sugerir({ quantidade: 1001 }), { name: 'ErroEstoque', message: /até 1000 doses/ });
+  });
+
+  for (const quantidade of [0, -1, 1.5, NaN, undefined]) {
+    test(`recusa ${quantidade} doses`, () => {
+      assert.throws(() => sugerir({ quantidade }), { name: 'ErroEstoque', message: /quantidade/ });
+    });
+  }
+});
+
+describe('conferirDivisao', () => {
+  const divisao = [{ raque: 1, quantidade: 20 }, { raque: 2, quantidade: 3 }];
+
+  test('aceita quando a soma bate com o total', () => {
+    estoque.conferirDivisao(23, divisao);
+  });
+
+  test('diz quantas doses faltam ou sobram', () => {
+    assert.throws(() => estoque.conferirDivisao(25, divisao),
+      { name: 'ErroEstoque', message: 'Faltam 2 doses na divisão.' });
+    assert.throws(() => estoque.conferirDivisao(24, divisao),
+      { name: 'ErroEstoque', message: 'Falta 1 dose na divisão.' });
+    assert.throws(() => estoque.conferirDivisao(20, divisao),
+      { name: 'ErroEstoque', message: 'A divisão passou 3 doses do total.' });
   });
 });
 

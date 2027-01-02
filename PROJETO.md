@@ -128,6 +128,7 @@ Cada item abaixo é um *object store* do IndexedDB. Todos têm `id` numérico au
 6. **Corrigir ou apagar um lançamento** desfaz o efeito antigo no saldo e aplica o novo, na mesma transação do IndexedDB. É recusado se algum saldo ficar negativo. O tipo (entrada, saída ou perda) não muda: nesse caso, apagar e lançar de novo.
 7. **Apagar um cadastro** (produtor, touro ou botijão) só é permitido se não houver nenhum lançamento ligado a ele.
 8. **Perda** tira doses do saldo como uma saída, mas aparece separada no histórico e não tem vacas.
+9. **Cada raque leva até 20 doses.** Uma entrada é lançada pelo total; o app **sugere** a divisão em raques de 20, mais uma com o resto (125 doses = 6 de 20 e 1 de 5), e o usuário aceita ou edita. Só grava se a soma bater com o total. Raques gravadas acima do limite, antes desta regra, continuam valendo, mas não recebem mais doses. Corrigir ou apagar um uso pode devolver doses acima do limite: elas já estavam lá.
 
 ### Versões do formato
 - **1:** sem raque e sem perda.
@@ -143,7 +144,7 @@ Protótipo visual de referência: `prototipo_app_semen.html` (se estiver na past
 2. **Ficha do produtor.** Nome, contato, total. Lista de touros com localização (botijão/canecão/raque) e saldo. Botões "Lançar uso" e "Lançar entrada".
 3. **Lançar uso (saída).** Produtor e touro pré-selecionados. Stepper grande de quantidade. Data (padrão: hoje). Preview do saldo depois do lançamento. Confirmar grava e volta para a ficha. A mesma tela lança perda, trocando a opção no topo.
 4. **Mapa dos botijões.** Seletor de botijão e grade de canecões coloridos com ocupação. Tocar mostra o conteúdo ou o espaço livre estimado.
-5. **Lançar entrada (compra).** Mesma lógica da tela 3, pedindo também em qual canecão e raque guardar. Permite lançar de uma vez várias raques novas com a mesma quantidade. Abre pela ficha (produtor pré-selecionado) ou pela tela inicial. Permite criar produtor e touro novos ali mesmo; o cadastro novo e a entrada são gravados **na mesma transação**.
+5. **Lançar entrada (compra).** Mesma lógica da tela 3, pedindo também em qual canecão e raque guardar. Pede o total de doses e sugere a divisão em raques de até 20, que pode ser aceita ou editada. Abre pela ficha (produtor pré-selecionado) ou pela tela inicial. Permite criar produtor e touro novos ali mesmo; o cadastro novo e a entrada são gravados **na mesma transação**.
 6. **Histórico por data** (versão simples). Escolher um dia e ver os lançamentos (usos, perdas e entradas): touro, produtor, doses e vacas. Tocar num lançamento abre a correção (tela 9). Entra depois das telas 1 a 5.
 7. **Backup** (seção 7), acessível por um ícone fixo.
 8. **Cadastrar botijão.** Apelido, litragem, capacidade em doses, tipo e dono. Cria junto os 6 canecões, com a cor de cada um. Acessível pelo mapa. A mesma tela edita um botijão existente.

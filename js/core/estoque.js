@@ -5,8 +5,12 @@ import { ehDataIso } from './datas.js';
 
 export const CANECOES_POR_BOTIJAO = 6;
 
+export const DOSES_POR_RAQUE = 20;
+
 // Por lançamento; evita gravar centenas por erro de digitação.
 const MAXIMO_DE_RAQUES = 50;
+
+const QUANTIDADE_INVALIDA = 'A quantidade deve ser um número inteiro maior que zero.';
 
 /** Erro de regra de negócio. A mensagem pode ser mostrada ao usuário. */
 export class ErroEstoque extends Error {
@@ -49,6 +53,29 @@ function retirar(tipo, alocacao, lancamento) {
 
 /** Mesmos parâmetros e retorno de registrarSaida (sem `vacas`). */
 export function registrarEntrada(alocacao, lancamento) {
+  const resultado = somarEntrada(alocacao, lancamento);
+  exigirLimiteDaRaque(alocacao, resultado.alocacao);
+  return resultado;
+}
+
+/**
+ * Impede que uma raque cresça acima do limite. As gravadas antes de ele existir
+ * podem estar acima: continuam valendo, só não recebem mais doses.
+ */
+export function exigirLimiteDaRaque(antes, depois) {
+  const saldo = antes?.quantidade ?? 0;
+  if (depois.quantidade <= DOSES_POR_RAQUE || depois.quantidade <= saldo) return;
+  const cabem = DOSES_POR_RAQUE - saldo;
+  const regra = `Cada hack leva até ${DOSES_POR_RAQUE} doses:`;
+  if (cabem <= 0) throw new ErroEstoque(`${regra} o hack ${depois.raque} está cheio.`);
+  const mais = saldo > 0 ? ' mais' : '';
+  throw new ErroEstoque(
+    `${regra} no hack ${depois.raque} ${cabem === 1 ? 'cabe' : 'cabem'}${mais} ${cabem}.`,
+  );
+}
+
+/** Entrada sem conferir o limite da raque. Lançamento novo usa registrarEntrada(). */
+export function somarEntrada(alocacao, lancamento) {
   validarLancamento(alocacao, lancamento);
   const { canecao_id, touro_id, raque, quantidade } = lancamento;
   const atual = alocacao ?? { canecao_id, touro_id, raque, quantidade: 0 };
@@ -56,6 +83,44 @@ export function registrarEntrada(alocacao, lancamento) {
     alocacao: { ...atual, quantidade: atual.quantidade + quantidade },
     transacao: criarTransacao('entrada', lancamento),
   };
+}
+
+/**
+ * Divide uma compra em raques cheias, mais uma com o resto. É só a sugestão:
+ * quem lança pode mudar antes de gravar.
+ * @param completar número de uma raque já em uso, a encher antes de abrir novas
+ * @returns [{ raque, quantidade }], com as doses que entram em cada uma
+ */
+export function sugerirDivisao({ canecao_id, touro_id, quantidade, completar }, alocacoes) {
+  if (!ehInteiroPositivo(quantidade)) throw new ErroEstoque(QUANTIDADE_INVALIDA);
+  const maximo = MAXIMO_DE_RAQUES * DOSES_POR_RAQUE;
+  if (quantidade > maximo) throw new ErroEstoque(`Lance até ${maximo} doses de cada vez.`);
+
+  const divisao = [];
+  let faltam = quantidade;
+  if (completar !== undefined) {
+    const { quantidade: saldo } = alocacoes.find(
+      ehDaRaque({ canecao_id, touro_id, raque: completar }),
+    );
+    const cabem = Math.min(faltam, DOSES_POR_RAQUE - saldo);
+    divisao.push({ raque: completar, quantidade: cabem });
+    faltam -= cabem;
+  }
+  if (faltam === 0) return divisao;
+  const novas = raquesLivres(canecao_id, touro_id, Math.ceil(faltam / DOSES_POR_RAQUE), alocacoes);
+  return [...divisao, ...novas.map((raque, i) => ({
+    raque, quantidade: Math.min(DOSES_POR_RAQUE, faltam - i * DOSES_POR_RAQUE),
+  }))];
+}
+
+/** Recusa uma divisão editada que não soma o total comprado. */
+export function conferirDivisao(total, divisao) {
+  const diferenca = total - somarDoses(divisao);
+  const doses = Math.abs(diferenca) === 1 ? '1 dose' : `${Math.abs(diferenca)} doses`;
+  if (diferenca > 0) {
+    throw new ErroEstoque(`${diferenca === 1 ? 'Falta' : 'Faltam'} ${doses} na divisão.`);
+  }
+  if (diferenca < 0) throw new ErroEstoque(`A divisão passou ${doses} do total.`);
 }
 
 /**
@@ -111,7 +176,7 @@ function validarLancamento(alocacao, { canecao_id, touro_id, raque, quantidade, 
     throw new ErroEstoque('O saldo não corresponde ao hack do lançamento.');
   }
   if (!ehInteiroPositivo(quantidade)) {
-    throw new ErroEstoque('A quantidade deve ser um número inteiro maior que zero.');
+    throw new ErroEstoque(QUANTIDADE_INVALIDA);
   }
   if (!ehDataIso(data)) {
     throw new ErroEstoque('Informe uma data válida.');

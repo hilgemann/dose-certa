@@ -1,7 +1,7 @@
 // Dados FICTÍCIOS, só para desenvolvimento. Nunca colocar dados reais aqui:
 // o repositório é público.
 
-import { registrarEntrada, registrarSaida } from '../core/estoque.js';
+import { registrarSaida, somarEntrada } from '../core/estoque.js';
 import { emTransacao, STORES } from './banco.js';
 
 const HOSTS_DE_DESENVOLVIMENTO = ['localhost', '127.0.0.1'];
@@ -26,16 +26,18 @@ const TOUROS = [
   { id: 4, produtor_id: 3, nome_codigo: 'Trovoada Teste' },
 ];
 
+// somarEntrada não confere o limite por hack: aqui há hacks acima dele, como os
+// gravados antes de o limite existir.
 const LANCAMENTOS = [
-  [registrarEntrada, { canecao_id: 1, touro_id: 1, raque: 1, quantidade: 50, data: '2026-01-10' }],
-  [registrarEntrada, { canecao_id: 2, touro_id: 2, raque: 1, quantidade: 30, data: '2026-01-10' }],
-  [registrarEntrada, { canecao_id: 7, touro_id: 1, raque: 1, quantidade: 20, data: '2026-01-12' }],
-  [registrarEntrada, { canecao_id: 3, touro_id: 3, raque: 1, quantidade: 120, data: '2026-01-15' }],
-  [registrarEntrada, { canecao_id: 3, touro_id: 4, raque: 1, quantidade: 10, data: '2026-01-20' }],
+  [somarEntrada, { canecao_id: 1, touro_id: 1, raque: 1, quantidade: 50, data: '2026-01-10' }],
+  [somarEntrada, { canecao_id: 2, touro_id: 2, raque: 1, quantidade: 30, data: '2026-01-10' }],
+  [somarEntrada, { canecao_id: 7, touro_id: 1, raque: 1, quantidade: 20, data: '2026-01-12' }],
+  [somarEntrada, { canecao_id: 3, touro_id: 3, raque: 1, quantidade: 120, data: '2026-01-15' }],
+  [somarEntrada, { canecao_id: 3, touro_id: 4, raque: 1, quantidade: 10, data: '2026-01-20' }],
   [registrarSaida, { canecao_id: 1, touro_id: 1, raque: 1, quantidade: 8, data: '2026-02-03', vacas: 7 }],
   [registrarSaida, { canecao_id: 3, touro_id: 3, raque: 1, quantidade: 15, data: '2026-02-03' }],
   [registrarSaida, { canecao_id: 3, touro_id: 4, raque: 1, quantidade: 10, data: '2026-02-05', vacas: 10 }],
-  [registrarEntrada, { canecao_id: 2, touro_id: 2, raque: 1, quantidade: 25, data: '2026-02-20' }],
+  [somarEntrada, { canecao_id: 2, touro_id: 2, raque: 1, quantidade: 25, data: '2026-02-20' }],
 ];
 
 export function emDesenvolvimento() {

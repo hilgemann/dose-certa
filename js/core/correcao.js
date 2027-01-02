@@ -4,10 +4,10 @@
 
 import { criarBotijao, criarProdutor, criarTouro } from './cadastro.js';
 import {
-  ehDaRaque, ErroEstoque, registrarEntrada, registrarPerda, registrarSaida,
+  ehDaRaque, ErroEstoque, exigirLimiteDaRaque, registrarPerda, registrarSaida, somarEntrada,
 } from './estoque.js';
 
-const REGRAS = { entrada: registrarEntrada, saida: registrarSaida, perda: registrarPerda };
+const REGRAS = { entrada: somarEntrada, saida: registrarSaida, perda: registrarPerda };
 
 /**
  * Desfaz o lançamento antigo e aplica o corrigido, pelas mesmas regras de um novo.
@@ -17,11 +17,14 @@ export function corrigirLancamento(id, campos, { alocacoes, transacoes }) {
   const antigo = buscar(transacoes, id, 'Este lançamento não existe mais.');
   const desfeita = desfazer(antigo, alocacoes);
   const mesmaRaque = ehDaRaque(antigo)(campos);
-  const base = mesmaRaque ? desfeita : alocacoes.find(ehDaRaque(campos));
+  const atual = alocacoes.find(ehDaRaque(campos));
+  const base = mesmaRaque ? desfeita : atual;
 
   const { alocacao, transacao } = REGRAS[antigo.tipo](base, campos);
   const alteradas = mesmaRaque ? [alocacao] : [desfeita, alocacao];
   exigirSaldos(alteradas);
+  // Só nas entradas: corrigir um uso devolve doses que já estavam no hack.
+  if (antigo.tipo === 'entrada') exigirLimiteDaRaque(atual, alocacao);
   return { gravar: { alocacoes: alteradas, transacoes: [{ ...transacao, id }] } };
 }
 
